@@ -1,0 +1,28 @@
+---
+import { profile } from '../content/profile';
+
+const skillGroups = Object.entries(profile.skills);
+const hasSkills = skillGroups.some(([, skills]) => skills.length > 0);
+---
+
+<section class="section wrap" aria-labelledby="skills-title">
+	<div class="section-label"><span>02</span><span>TOOLKIT</span></div>
+	<div class="section-content">
+		<div class="section-heading">
+			<h2 id="skills-title">Tools I work with</h2>
+			<p>Technologies are added as the details take shape.</p>
+		</div>
+		{hasSkills ? (
+			<div class="skill-list">
+				{skillGroups.filter(([, skills]) => skills.length > 0).map(([category, skills]) => (
+					<div class="skill-row">
+						<h3>{category}</h3>
+						<p>{skills.join(' · ')}</p>
+					</div>
+				))}
+			</div>
+		) : (
+			<p class="quiet-note">A considered toolkit, shared here soon.</p>
+		)}
+	</div>
+</section>
