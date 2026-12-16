@@ -1,0 +1,10 @@
+---
+import { profile } from '../content/profile';
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer wrap">
+	<a class="wordmark" href="#top" aria-label="Back to top">KD<span>.</span></a>
+	<p>© {year} {profile.name}</p>
+	<p>Built with <a href="https://astro.build" target="_blank" rel="noreferrer">Astro</a></p>
+</footer>
