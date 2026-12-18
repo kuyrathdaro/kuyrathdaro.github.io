@@ -1,0 +1,184 @@
+---
+const chords = [
+	{ name: 'Em9', frets: [0, 2, 0, 0, 0, 2] },
+	{ name: 'Cmaj9', frets: [-1, 3, 2, 4, 3, 0] },
+	{ name: 'Am11', frets: [-1, 0, 0, 0, 1, 1] },
+	{ name: 'Dadd9', frets: [-1, -1, 0, 2, 3, 0] },
+];
+
+const strings = ['E', 'A', 'D', 'G', 'B', 'e'];
+const initialFrets = chords[0].frets;
+---
+
+<section class="guitar-player overflow-hidden rounded-xl border border-white/10 bg-[#121212]" data-guitar-player aria-labelledby="guitar-title">
+	<div class="flex flex-col gap-4 border-b border-white/10 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+		<div>
+			<h2 id="guitar-title" class="font-mono text-xs font-medium text-neutral-200">A small chord machine</h2>
+			<p class="mt-1 font-mono text-[10px] text-neutral-500">Pick a shape. Hear it ring.</p>
+		</div>
+		<div class="flex flex-wrap gap-2" aria-label="Chord presets">
+			{chords.map(({ name, frets }, index) => (
+				<button class:list={['chord-preset rounded-md border px-3 py-2 font-mono text-[11px] transition', index === 0 ? 'is-selected border-amber-400/50 bg-amber-400/10 text-amber-300' : 'border-white/10 text-neutral-400 hover:border-white/25 hover:text-neutral-200']} type="button" data-chord={name} data-frets={frets.join(',')} aria-pressed={index === 0 ? 'true' : 'false'}>{name}</button>
+			))}
+		</div>
+	</div>
+
+	<div class="px-4 py-5 sm:px-6 sm:py-6">
+		<div class="fretboard" role="group" aria-label="Six-string fretboard. Select a string to pluck it.">
+			{strings.map((string, index) => (
+				<button class="guitar-string" type="button" data-string-index={index} data-fret={initialFrets[index]} aria-label={`Pluck ${string} string`}>
+					<span class="string-name">{string}</span>
+					<span class="fret-value" data-fret-value>{initialFrets[index] < 0 ? 'x' : initialFrets[index] === 0 ? '0' : ''}</span>
+					<span class="string-track" aria-hidden="true">
+						<span class="string-wire"></span>
+						{initialFrets[index] > 0 && <span class="fret-marker" data-fret-marker style={`--marker-position: ${(initialFrets[index] - 0.5) * 20}%`}>{initialFrets[index]}</span>}
+					</span>
+				</button>
+			))}
+		</div>
+		<div class="mt-4 flex items-center justify-between gap-3 font-mono text-[9px] text-neutral-500">
+			<span>Hover or tap a string to pluck</span>
+			<span class="hidden text-right sm:inline">E A D G B e <span class="text-amber-400">·</span> standard tuning</span>
+		</div>
+		<p class="sr-only" aria-live="polite" data-chord-status>Em9 selected</p>
+	</div>
+</section>
+
+<style>
+	.guitar-player { color-scheme: dark; }
+	.fretboard { display: grid; gap: 3px; }
+	.guitar-string {
+		position: relative; display: grid; width: 100%; min-height: 31px;
+		grid-template-columns: 22px 25px minmax(0, 1fr); align-items: center; gap: 9px;
+		padding: 0; border: 0; background: transparent; color: inherit; text-align: left; cursor: pointer;
+	}
+	.string-name, .fret-value { z-index: 1; font: 10px ui-monospace, SFMono-Regular, Consolas, monospace; }
+	.string-name { color: #737373; }
+	.fret-value { color: #f59e0b; }
+	.string-track { position: relative; display: block; height: 100%; min-height: 31px; background: repeating-linear-gradient(90deg, transparent 0 calc(20% - 1px), #292929 calc(20% - 1px) 20%); }
+	.string-track::before, .string-track::after { position: absolute; top: 0; bottom: 0; width: 1px; content: ''; background: #292929; }
+	.string-track::before { left: 0; }
+	.string-track::after { right: 0; }
+	.string-wire { position: absolute; top: 50%; right: 0; left: 0; height: 1px; background: #535353; transform: translateY(-50%); transition: background 120ms ease, box-shadow 120ms ease; }
+	.guitar-string:nth-child(1) .string-wire, .guitar-string:nth-child(2) .string-wire { height: 2px; }
+	.fret-marker { position: absolute; z-index: 1; top: 50%; left: var(--marker-position); display: grid; width: 19px; height: 19px; place-items: center; border-radius: 50%; background: #f59e0b; color: #17120a; font: 9px ui-monospace, SFMono-Regular, Consolas, monospace; transform: translate(-50%, -50%); }
+	.guitar-string:hover .string-wire, .guitar-string:focus-visible .string-wire, .guitar-string.is-plucking .string-wire { background: #fbbf24; box-shadow: 0 0 9px #f59e0b66; }
+	.guitar-string.is-plucking .string-wire { animation: string-vibrate 230ms ease-out; }
+	.guitar-string:focus-visible { outline: 1px solid #f59e0b; outline-offset: 2px; }
+	@keyframes string-vibrate { 0%, 100% { transform: translateY(-50%) scaleY(1); } 20% { transform: translateY(calc(-50% - 2px)) scaleY(2); } 45% { transform: translateY(calc(-50% + 2px)) scaleY(1.7); } 70% { transform: translateY(calc(-50% - 1px)) scaleY(1.3); } }
+	@media (prefers-reduced-motion: reduce) { .guitar-string.is-plucking .string-wire { animation-duration: 1ms; } }
+</style>
+
+<script>
+	interface GuitarChord {
+		name: string;
+		frets: number[];
+	}
+
+	const openStringMidi = [40, 45, 50, 55, 59, 64];
+	const playerElements = document.querySelectorAll<HTMLElement>('[data-guitar-player]');
+
+	for (const player of playerElements) {
+		const buttons = [...player.querySelectorAll<HTMLButtonElement>('.guitar-string')];
+		const presets = [...player.querySelectorAll<HTMLButtonElement>('.chord-preset')];
+		const status = player.querySelector<HTMLElement>('[data-chord-status]');
+		let chord: GuitarChord = { name: 'Em9', frets: [0, 2, 0, 0, 0, 2] };
+		let audioContext: AudioContext | undefined;
+
+		const getAudioContext = (): AudioContext => {
+			if (!audioContext) audioContext = new AudioContext();
+			return audioContext;
+		};
+
+		const pluck = async (stringIndex: number, fret: number): Promise<void> => {
+			if (fret < 0) return;
+			const context = getAudioContext();
+			if (context.state === 'suspended') await context.resume();
+
+			const now = context.currentTime;
+			const frequency = 440 * 2 ** ((openStringMidi[stringIndex] + fret - 69) / 12);
+			const oscillator = context.createOscillator();
+			const overtone = context.createOscillator();
+			const filter = context.createBiquadFilter();
+			const gain = context.createGain();
+			const overtoneGain = context.createGain();
+
+			oscillator.type = 'triangle';
+			oscillator.frequency.setValueAtTime(frequency, now);
+			overtone.type = 'sine';
+			overtone.frequency.setValueAtTime(frequency * 2.01, now);
+			filter.type = 'lowpass';
+			filter.Q.setValueAtTime(0.65, now);
+			filter.frequency.setValueAtTime(Math.min(5200, frequency * 12), now);
+			filter.frequency.exponentialRampToValueAtTime(Math.max(380, frequency * 2.2), now + 0.45);
+			gain.gain.setValueAtTime(0.0001, now);
+			gain.gain.linearRampToValueAtTime(0.18, now + 0.008);
+			gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.25);
+			overtoneGain.gain.setValueAtTime(0.24, now);
+			oscillator.connect(filter);
+			overtone.connect(overtoneGain);
+			overtoneGain.connect(filter);
+			filter.connect(gain);
+			gain.connect(context.destination);
+			oscillator.start(now);
+			overtone.start(now);
+			oscillator.stop(now + 1.3);
+			overtone.stop(now + 1.3);
+
+			const button = buttons[stringIndex];
+			button.classList.remove('is-plucking');
+			void button.offsetWidth;
+			button.classList.add('is-plucking');
+			window.setTimeout(() => button.classList.remove('is-plucking'), 260);
+		};
+
+		for (const [index, button] of buttons.entries()) {
+			button.addEventListener('pointerenter', (event) => {
+				if (event.pointerType === 'mouse') void pluck(index, chord.frets[index]);
+			});
+			button.addEventListener('click', () => void pluck(index, chord.frets[index]));
+		}
+
+		for (const preset of presets) {
+			preset.addEventListener('click', () => {
+				const context = getAudioContext();
+				if (context.state === 'suspended') void context.resume();
+				const frets = preset.dataset.frets?.split(',').map(Number);
+				if (!frets || frets.length !== 6) return;
+				chord = { name: preset.dataset.chord ?? 'Chord', frets };
+				for (const [index, button] of buttons.entries()) {
+					const fret = frets[index];
+					button.dataset.fret = String(fret);
+					button.setAttribute('aria-label', `${fret < 0 ? 'Muted' : 'Pluck'} ${['E', 'A', 'D', 'G', 'B', 'e'][index]} string${fret > 0 ? ` at fret ${fret}` : ''}`);
+					const label = button.querySelector<HTMLElement>('[data-fret-value]');
+					const oldMarker = button.querySelector<HTMLElement>('[data-fret-marker]');
+					oldMarker?.remove();
+					if (label) label.textContent = fret < 0 ? 'x' : fret === 0 ? '0' : '';
+					if (fret > 0) {
+						const marker = document.createElement('span');
+						marker.className = 'fret-marker';
+						marker.dataset.fretMarker = '';
+						marker.style.setProperty('--marker-position', `${(fret - 0.5) * 20}%`);
+						marker.textContent = String(fret);
+						button.querySelector('.string-track')?.append(marker);
+					}
+				}
+				for (const item of presets) {
+					const selected = item === preset;
+					item.classList.toggle('is-selected', selected);
+					item.classList.toggle('border-amber-400/50', selected);
+					item.classList.toggle('bg-amber-400/10', selected);
+					item.classList.toggle('text-amber-300', selected);
+					item.classList.toggle('border-white/10', !selected);
+					item.classList.toggle('text-neutral-400', !selected);
+					item.setAttribute('aria-pressed', String(selected));
+				}
+				if (status) status.textContent = `${chord.name} selected`;
+				frets.forEach((fret, index) => {
+					if (fret >= 0) window.setTimeout(() => void pluck(index, fret), index * 45);
+				});
+			});
+		}
+	}
+
+</script>
