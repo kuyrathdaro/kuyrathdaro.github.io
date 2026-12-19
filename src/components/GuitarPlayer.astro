@@ -134,6 +134,8 @@ const dotY = (fret: number) => nutY + (fret - 0.5) * fretGap;
 	const strumGap = 0.038;
 	// A moment's notice, so the first string starts on time like the rest.
 	const strumLead = 0.03;
+	// Speakers and headphones can cut off the first moments after they wake, which the browser cannot see.
+	const warmUp = 300;
 	// One bar of eighth notes: the thumb alternates bass strings while the fingers roll G, B and high e.
 	const pickingPattern = ['bass', 3, 4, 5, 'alternate', 3, 4, 3] as const;
 	const eighthNote = 0.3;
@@ -183,6 +185,7 @@ const dotY = (fret: number) => nutY + (fret - 0.5) * fretGap;
 				while ((context.getOutputTimestamp().contextTime ?? 0) < moving && performance.now() < giveUp) {
 					await new Promise((resolve) => window.setTimeout(resolve, 10));
 				}
+				await new Promise((resolve) => window.setTimeout(resolve, warmUp));
 			})();
 			return awake;
 		};
