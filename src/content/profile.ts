@@ -3,7 +3,7 @@ export const profile = {
 	shortName: 'Daro',
 	role: 'Software Engineer',
 	intro:
-		'I’m Kuy Rathdaro, a software engineer with a hacker’s curiosity. I take things apart to see how they work, then put them back together better. And when the screen goes dark, the guitar comes out.',
+		'I’m a software engineer with a hacker’s curiosity. I take things apart to see how they work, then put them back together better. And when the screen goes dark, the guitar comes out.',
 	github: 'https://github.com/kuyrathdaro',
 	linkedin: 'https://www.linkedin.com/in/kuyrathdaro',
 	x: 'https://x.com/0xdaro',
