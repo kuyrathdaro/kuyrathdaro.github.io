@@ -9,6 +9,8 @@ import Experience from '../components/Experience.astro';
 import Contact from '../components/Contact.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import { profile } from '../content/profile';
+
+const verbColors = { Build: 'text-build', Break: 'text-break', Play: 'text-play' };
 ---
 
 <Layout>
@@ -18,13 +20,13 @@ import { profile } from '../content/profile';
 		<main>
 			<Hero />
 
-			<section id="about" class="scroll-mt-24 border-b border-white/10 py-16 sm:py-20" aria-labelledby="about-title">
+			<section id="about" class="scroll-mt-24 border-b border-line py-16 sm:py-20" aria-labelledby="about-title">
 				<SectionHeading number="01" title="About" id="about-title" />
-				<dl class="mt-7 divide-y divide-white/10">
+				<dl class="mt-7 divide-y divide-line">
 					{profile.pursuits.map(({ verb, title, text }) => (
 						<div class="grid gap-1 py-5 sm:grid-cols-[110px_minmax(0,1fr)]">
-							<dt class="font-mono text-base leading-7 text-amber-400">{verb}</dt>
-							<dd><p class="text-lg font-medium text-neutral-100">{title}</p><p class="mt-1 text-base leading-7 text-neutral-400">{text}</p></dd>
+							<dt class:list={['font-mono text-base leading-7', verbColors[verb]]}>{verb}</dt>
+							<dd><p class="text-lg font-medium text-fg">{title}</p><p class="mt-1 text-base leading-7 text-muted">{text}</p></dd>
 						</div>
 					))}
 				</dl>
@@ -34,11 +36,11 @@ import { profile } from '../content/profile';
 			<Skills />
 			<Experience />
 
-			<section id="projects" class="scroll-mt-24 border-b border-white/10 py-16 sm:py-20" aria-labelledby="projects-title">
+			<section id="projects" class="scroll-mt-24 border-b border-line py-16 sm:py-20" aria-labelledby="projects-title">
 				<SectionHeading number="04" title="Projects" id="projects-title" />
-				<div class="mt-7 rounded-lg border border-dashed border-white/15 bg-[#121212] px-6 py-9 text-center sm:py-11">
-					<p class="font-mono text-sm uppercase tracking-[0.16em] text-amber-400">Coming Soon</p>
-					<p class="mt-3 text-sm text-neutral-400">Builds and case studies are currently being tuned up.</p>
+				<div class="mt-7 rounded-lg border border-dashed border-line bg-surface px-6 py-9 text-center sm:py-11">
+					<p class="font-mono text-sm uppercase tracking-[0.16em] text-accent">Coming Soon</p>
+					<p class="mt-3 text-sm text-muted">Builds and case studies are currently being tuned up.</p>
 				</div>
 			</section>
 

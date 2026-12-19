@@ -3,6 +3,19 @@
 @import "@fontsource-variable/geist-mono";
 
 @theme {
+	--color-page: #121212;
+	--color-surface: #1b1b1b;
+	--color-fg: #ededed;
+	--color-soft: #d4d4d4;
+	--color-muted: #a1a1a1;
+	--color-line: #2c2c2c;
+	--color-control: #454545;
+	/* The main color: dots, hovers, the menu, labels, and section numbers. */
+	--color-accent: #b79bff;
+	/* One color per topic, for the headline and About. The guitar player also uses play. */
+	--color-build: #ff5f57;
+	--color-break: #00e5ff;
+	--color-play: #ff9100;
 	--font-sans: "Geist Variable", Inter, ui-sans-serif, system-ui, sans-serif;
 	--font-mono: "Geist Mono Variable", ui-monospace, SFMono-Regular, Consolas, monospace;
 }
@@ -14,8 +27,8 @@
 	text-rendering: optimizeLegibility;
 	-webkit-font-smoothing: antialiased;
 	-moz-osx-font-smoothing: grayscale;
-	background: #0a0a0a;
-	color: #ededed;
+	background: var(--color-page);
+	color: var(--color-fg);
 }
 
 html {
@@ -26,17 +39,17 @@ html {
 body {
 	min-height: 100vh;
 	margin: 0;
-	background: #0a0a0a;
+	background: var(--color-page);
 }
 
 ::selection {
-	background: #f59e0b;
+	background: var(--color-accent);
 	color: #17120a;
 }
 
 a:focus-visible,
 button:focus-visible {
-	outline: 2px solid #f59e0b;
+	outline: 2px solid var(--color-accent);
 	outline-offset: 4px;
 }
 

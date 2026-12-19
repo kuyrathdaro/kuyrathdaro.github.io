@@ -1,13 +1,13 @@
 # Rathdaro Kuy — Software Engineer & Ethical Hacker
 
-A minimalist, dark personal portfolio for a software engineer, self-taught ethical hacker, and guitar player. Built as a fast Astro site with a journal, a warm amber accent and a small interactive guitar chord player.
+A minimalist personal portfolio for a software engineer, self-taught ethical hacker, and guitar player. Built as a fast Astro site with a journal, a violet accent and a small interactive guitar chord player.
 
 ## Features
 
 - Responsive home page with anchor navigation, plus a journal for posts and photos.
-- Dark visual theme with amber details and monospace section labels.
+- Dark theme with a violet accent, and one color each for build, break, and play.
 - Interactive guitar chord diagrams for C, G, Am, Em, and F, with finger numbers, strumming, and fingerpicking playback.
-- Guitar notes synthesized in the browser with the Web Audio API. The site does not load audio files or use external music APIs.
+- Real acoustic guitar recordings, one per note, loaded only when a visitor uses the player.
 - Skills, experience, and contact information kept easy to customize.
 - Static output suitable for GitHub Pages deployment.
 
@@ -15,7 +15,7 @@ A minimalist, dark personal portfolio for a software engineer, self-taught ethic
 
 - [Astro](https://astro.build/) with strict TypeScript
 - [Tailwind CSS](https://tailwindcss.com/) for utility styling
-- Web Audio API for client-side guitar tones
+- Web Audio API for guitar playback
 
 ## Getting started
 
@@ -46,6 +46,10 @@ Astro serves the site locally at `http://localhost:4321`. Stop the background se
 - Change chord shapes and guitar behavior in `src/components/GuitarPlayer.astro`.
 
 Replace the example experience details and contact placeholders with information you want to publish.
+
+## Credits
+
+Guitar recordings in `public/audio/guitar` come from the University of Iowa Electronic Music Studios, through [tonejs-instruments](https://github.com/nbrosowsky/tonejs-instruments) ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)). They were trimmed, leveled, and compressed for this site.
 
 ## Deployment
 

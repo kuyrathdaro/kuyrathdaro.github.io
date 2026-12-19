@@ -3,7 +3,7 @@ export const profile = {
 	shortName: 'Daro',
 	role: 'Software Engineer',
 	intro:
-		'I’m Kuy Rathdaro, a software engineer and self-taught ethical hacker. I like knowing how things work, how they fail, and how to make them better.',
+		'I’m Kuy Rathdaro, a software engineer with a hacker’s curiosity. I take things apart to see how they work, then put them back together better. And when the screen goes dark, the guitar comes out.',
 	github: 'https://github.com/kuyrathdaro',
 	linkedin: 'https://www.linkedin.com/in/kuyrathdaro',
 	x: 'https://x.com/0xdaro',
@@ -25,6 +25,7 @@ export const profile = {
 			company: 'Polygram Solutions',
 			text: 'I build and maintain Node.js backends and Angular front ends, and guide junior developers through technical problems.',
 			stack: ['Node.js', 'Angular', 'MongoDB'],
+			topic: 'build',
 			current: true,
 		},
 		{
@@ -33,6 +34,7 @@ export const profile = {
 			company: 'IntechDev',
 			text: 'Built and maintained microservices and applications with NestJS and NoSQL databases. Conducted code reviews and helped junior developers solve technical problems.',
 			stack: ['Node.js', 'NestJS', 'NoSQL'],
+			topic: 'build',
 			current: false,
 		},
 		{
@@ -41,6 +43,7 @@ export const profile = {
 			company: 'Prince Bank',
 			text: 'Carried out penetration tests and vulnerability assessments across servers, mobile apps, web APIs, and networks. Reported the findings and gave security awareness training.',
 			stack: ['Penetration testing', 'Vulnerability assessment'],
+			topic: 'break',
 			current: false,
 		},
 		{
@@ -49,15 +52,16 @@ export const profile = {
 			company: 'ALLWEB',
 			text: 'Built and maintained reliable, reusable PHP web applications, and applied security practices based on OWASP guidance.',
 			stack: ['PHP', 'PostgreSQL', 'OWASP'],
+			topic: 'build',
 			current: false,
 		},
 	],
 	skills: [
-		{ area: 'Backend', note: 'APIs and services', items: ['Node.js', 'NestJS', 'Express', 'Laravel'] },
-		{ area: 'Frontend', note: 'Web applications', items: ['Angular', 'Astro', 'Tailwind CSS'] },
-		{ area: 'Languages', note: 'What I write in', items: ['TypeScript', 'JavaScript', 'Python', 'PHP'] },
-		{ area: 'Databases', note: 'SQL and NoSQL', items: ['PostgreSQL', 'MySQL', 'MongoDB'] },
-		{ area: 'Security', note: 'On the job and self-taught', items: ['Penetration testing', 'Vulnerability assessment', 'OWASP'] },
-		{ area: 'Delivery', note: 'Tools and people', items: ['Git', 'Docker', 'GitLab CI/CD', 'Team leadership'] },
+		{ area: 'Backend', topic: 'build', note: 'APIs and services', items: ['Node.js', 'NestJS', 'Express', 'Laravel'] },
+		{ area: 'Frontend', topic: 'build', note: 'Web applications', items: ['Angular', 'Astro', 'Tailwind CSS'] },
+		{ area: 'Languages', topic: 'build', note: 'What I write in', items: ['TypeScript', 'JavaScript', 'Python', 'PHP'] },
+		{ area: 'Databases', topic: 'build', note: 'SQL and NoSQL', items: ['PostgreSQL', 'MySQL', 'MongoDB'] },
+		{ area: 'Security', topic: 'break', note: 'On the job and self-taught', items: ['Penetration testing', 'Vulnerability assessment', 'OWASP'] },
+		{ area: 'Delivery', topic: 'build', note: 'Tools and people', items: ['Git', 'Docker', 'GitLab CI/CD', 'Team leadership'] },
 	],
 } as const;
