@@ -96,8 +96,10 @@ const dotY = (fret: number) => nutY + (fret - 0.5) * fretGap;
 	.lanes { position: absolute; inset: 0 7.6923%; display: grid; grid-template-columns: repeat(6, 1fr); }
 	.lanes button { cursor: pointer; border-radius: 6px; }
 	.chord-button { min-height: 44px; border: 1px solid var(--color-control); border-radius: 8px; color: var(--color-soft); font-weight: 500; cursor: pointer; transition: border-color 150ms, color 150ms, background 150ms; }
-	.chord-button:hover { border-color: var(--color-play); color: var(--color-play); }
+	.chord-button[aria-pressed='false']:enabled:hover { border-color: var(--color-play); color: var(--color-play); }
 	.chord-button[aria-pressed='true'] { border-color: var(--color-play); background: var(--color-play); color: #17120a; }
+	.chord-button:disabled, .lanes button:disabled { cursor: default; }
+	.chord-button:disabled[aria-pressed='false'] { opacity: 0.45; }
 	.play-button { position: relative; display: grid; flex: none; width: 52px; height: 52px; place-items: center; border: 1px solid var(--color-control); border-radius: 50%; cursor: pointer; transition: border-color 150ms; }
 	.play-button:hover { border-color: var(--color-play); }
 	.play-button svg { width: 18px; height: 18px; fill: var(--color-play); }
@@ -139,7 +141,7 @@ const dotY = (fret: number) => nutY + (fret - 0.5) * fretGap;
 	// One bar of eighth notes: the thumb alternates bass strings while the fingers roll G, B and high e.
 	const pickingPattern = ['bass', 3, 4, 5, 'alternate', 3, 4, 3] as const;
 	const eighthNote = 0.3;
-	// The chords of Pachelbel's Canon, one bar each. Ending on G leads back to C.
+	// The chords of Pachelbel's Canon, one bar each. It plays once, then ends on a C strum.
 	const progression = ['C', 'G', 'Am', 'Em', 'F', 'C', 'F', 'G'];
 	const icons = { play: 'M4 2.5v11l9-5.5z', stop: 'M3 3h10v10H3z' };
 
@@ -255,11 +257,11 @@ const dotY = (fret: number) => nutY + (fret - 0.5) * fretGap;
 		for (const [string, lane] of lanes.entries()) {
 			lane.addEventListener('click', async () => {
 				await ready(loadChord(frets));
-				pluck(string);
+				if (!playing) pluck(string);
 			});
 			// Once sound is on, sweeping the mouse across the strings strums them.
 			lane.addEventListener('pointerenter', (event) => {
-				if (event.pointerType === 'mouse' && event.buttons === 0 && soundOn) pluck(string);
+				if (event.pointerType === 'mouse' && event.buttons === 0 && soundOn && !playing) pluck(string);
 			});
 		}
 
@@ -278,11 +280,13 @@ const dotY = (fret: number) => nutY + (fret - 0.5) * fretGap;
 			player.querySelector('[data-chord-notes]')!.textContent = dataset.notes ?? '';
 		};
 
-		const strum = () => {
+		const strum = (delay = strumLead) => {
 			frets
 				.flatMap((fret, string) => (fret < 0 ? [] : [string]))
-				.forEach((string, order) => pluck(string, strumLead + order * strumGap));
+				.forEach((string, order) => pluck(string, delay + order * strumGap));
 		};
+
+		const showBar = () => showChord(buttons.findIndex((button) => button.dataset.chord === progression[bar]));
 
 		// Plays one note, then queues the next. After each bar it moves to the next chord of the progression.
 		const pickNext = () => {
@@ -290,7 +294,12 @@ const dotY = (fret: number) => nutY + (fret - 0.5) * fretGap;
 			if (step === pickingPattern.length) {
 				step = 0;
 				bar = (bar + 1) % progression.length;
-				showChord(buttons.findIndex((button) => button.dataset.chord === progression[bar]));
+				showBar();
+				if (bar === 0) {
+					setPlaying(false);
+					strum(Math.max(0, nextNote - context.currentTime));
+					return;
+				}
 				if (!chordLoaded(frets)) {
 					void startBar();
 					return;
@@ -318,6 +327,8 @@ const dotY = (fret: number) => nutY + (fret - 0.5) * fretGap;
 
 		const setPlaying = (value: boolean) => {
 			playing = value;
+			// Chords and strings would clash with the pattern, so they wait until it ends.
+			for (const control of [...buttons, ...lanes]) control.disabled = playing;
 			window.clearTimeout(timer);
 			// Avoid announcing every chord change to screen readers during playback.
 			liveRegion.setAttribute('aria-live', playing ? 'off' : 'polite');
@@ -327,7 +338,10 @@ const dotY = (fret: number) => nutY + (fret - 0.5) * fretGap;
 
 		playButton.addEventListener('click', () => {
 			setPlaying(!playing);
-			if (playing) void startBar();
+			if (!playing) return;
+			bar = 0;
+			showBar();
+			void startBar();
 		});
 
 		// Browsers slow timers in background tabs, which would break the rhythm.
@@ -338,12 +352,6 @@ const dotY = (fret: number) => nutY + (fret - 0.5) * fretGap;
 		for (const [index, button] of buttons.entries()) {
 			button.addEventListener('click', async () => {
 				showChord(index);
-				// Playback carries on from this chord's first place in the progression.
-				bar = progression.indexOf(button.dataset.chord!);
-				if (playing) {
-					void startBar();
-					return;
-				}
 				await ready(loadChord(frets));
 				if (selected === index && !playing) strum();
 			});
