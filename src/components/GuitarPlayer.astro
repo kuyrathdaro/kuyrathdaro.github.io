@@ -5,7 +5,7 @@ interface Chord {
 	notes: string;
 	/** Low E to high e. -1 is muted, 0 is open. */
 	frets: number[];
-	/** Bass strings the thumb alternates between when fingerpicking. */
+	/** Bass strings the thumb alternates between when finger picking. */
 	bass: [number, number];
 	/** Suggested fretting finger for each string, 0 when none. */
 	fingers: number[];
@@ -32,7 +32,7 @@ const dotY = (fret: number) => nutY + (fret - 0.5) * fretGap;
 <section class="guitar-player grid items-center gap-8 rounded-xl border border-line bg-surface p-6 sm:grid-cols-[250px_minmax(0,1fr)] sm:gap-10 sm:p-8" data-guitar-player aria-label="Guitar chord player">
 	<div class="diagram">
 		{chords.map((chord, chordIndex) => (
-			<svg viewBox="0 0 260 324" data-diagram hidden={chordIndex !== 0} aria-hidden="true">
+			<svg viewBox="0 0 260 324" data-diagram {...{ hidden: chordIndex !== 0 }} aria-hidden="true">
 				{Array.from({ length: fretCount }, (_, i) => (
 					<>
 						<line class="fret" x1={stringX(0)} x2={stringX(5)} y1={nutY + (i + 1) * fretGap} y2={nutY + (i + 1) * fretGap} />
@@ -65,7 +65,7 @@ const dotY = (fret: number) => nutY + (fret - 0.5) * fretGap;
 	<div>
 		<div class="flex items-center justify-between gap-4">
 			<p class="text-7xl font-semibold leading-none tracking-[-0.06em] text-fg" data-chord-name>{chords[0].name}</p>
-			<button class="play-button" type="button" data-play aria-label="Play fingerpicking">
+			<button class="play-button" type="button" data-play aria-label="Play finger picking">
 				<svg viewBox="0 0 16 16" aria-hidden="true"><path data-play-icon d="M4 2.5v11l9-5.5z" /></svg>
 			</button>
 		</div>
@@ -280,7 +280,7 @@ const dotY = (fret: number) => nutY + (fret - 0.5) * fretGap;
 			window.clearTimeout(timer);
 			// Avoid announcing every chord change to screen readers during playback.
 			liveRegion.setAttribute('aria-live', playing ? 'off' : 'polite');
-			playButton.setAttribute('aria-label', playing ? 'Stop fingerpicking' : 'Play fingerpicking');
+			playButton.setAttribute('aria-label', playing ? 'Stop finger picking' : 'Play finger picking');
 			player.querySelector('[data-play-icon]')!.setAttribute('d', playing ? icons.stop : icons.play);
 		};
 
