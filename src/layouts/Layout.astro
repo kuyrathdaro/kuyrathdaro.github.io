@@ -8,7 +8,7 @@ interface Props {
 }
 
 const {
-	title = `${profile.name} — Software Engineer & Guitar Player`,
+	title = `${profile.name} — Software Engineer & Ethical Hacker`,
 	description = profile.metaDescription,
 } = Astro.props;
 ---
@@ -25,7 +25,8 @@ const {
 		<meta property="og:type" content="website" />
 		<meta property="og:title" content={title} />
 		<meta property="og:description" content={description} />
-		<meta property="og:url" content="https://kuyrathdaro.github.io/" />
+		<meta property="og:url" content={new URL(Astro.url.pathname, Astro.site)} />
+		<link rel="icon" href="/favicon.ico" sizes="32x32" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<title>{title}</title>
 	</head>

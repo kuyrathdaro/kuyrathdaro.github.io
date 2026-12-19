@@ -1,184 +1,267 @@
 ---
-const chords = [
-	{ name: 'Em9', frets: [0, 2, 0, 0, 0, 2] },
-	{ name: 'Cmaj9', frets: [-1, 3, 2, 4, 3, 0] },
-	{ name: 'Am11', frets: [-1, 0, 0, 0, 1, 1] },
-	{ name: 'Dadd9', frets: [-1, -1, 0, 2, 3, 0] },
+interface Chord {
+	name: string;
+	fullName: string;
+	notes: string;
+	/** Low E to high e. -1 is muted, 0 is open. */
+	frets: number[];
+	/** Bass strings the thumb alternates between when fingerpicking. */
+	bass: [number, number];
+	/** Suggested fretting finger for each string, 0 when none. */
+	fingers: number[];
+	barre?: { fret: number; from: number; to: number };
+}
+
+const chords: Chord[] = [
+	{ name: 'C', fullName: 'C major', notes: 'C E G', frets: [-1, 3, 2, 0, 1, 0], bass: [1, 2], fingers: [0, 3, 2, 0, 1, 0] },
+	{ name: 'G', fullName: 'G major', notes: 'G B D', frets: [3, 2, 0, 0, 0, 3], bass: [0, 2], fingers: [2, 1, 0, 0, 0, 3] },
+	{ name: 'Am', fullName: 'A minor', notes: 'A C E', frets: [-1, 0, 2, 2, 1, 0], bass: [1, 2], fingers: [0, 0, 2, 3, 1, 0] },
+	{ name: 'Em', fullName: 'E minor', notes: 'E G B', frets: [0, 2, 2, 0, 0, 0], bass: [0, 2], fingers: [0, 2, 3, 0, 0, 0] },
+	{ name: 'F', fullName: 'F major', notes: 'F A C', frets: [1, 3, 3, 2, 1, 1], bass: [0, 2], fingers: [1, 3, 4, 2, 1, 1], barre: { fret: 1, from: 0, to: 5 } },
 ];
 
 const strings = ['E', 'A', 'D', 'G', 'B', 'e'];
-const initialFrets = chords[0].frets;
+const stringX = (index: number) => 40 + index * 40;
+const nutY = 44;
+const fretGap = 62;
+const fretCount = 4;
+const boardEnd = nutY + fretGap * fretCount;
+const dotY = (fret: number) => nutY + (fret - 0.5) * fretGap;
 ---
 
-<section class="guitar-player overflow-hidden rounded-xl border border-white/10 bg-[#121212]" data-guitar-player aria-labelledby="guitar-title">
-	<div class="flex flex-col gap-4 border-b border-white/10 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-		<div>
-			<h2 id="guitar-title" class="font-mono text-xs font-medium text-neutral-200">A small chord machine</h2>
-			<p class="mt-1 font-mono text-[10px] text-neutral-500">Pick a shape. Hear it ring.</p>
-		</div>
-		<div class="flex flex-wrap gap-2" aria-label="Chord presets">
-			{chords.map(({ name, frets }, index) => (
-				<button class:list={['chord-preset rounded-md border px-3 py-2 font-mono text-[11px] transition', index === 0 ? 'is-selected border-amber-400/50 bg-amber-400/10 text-amber-300' : 'border-white/10 text-neutral-400 hover:border-white/25 hover:text-neutral-200']} type="button" data-chord={name} data-frets={frets.join(',')} aria-pressed={index === 0 ? 'true' : 'false'}>{name}</button>
-			))}
+<section class="guitar-player grid items-center gap-8 rounded-xl border border-white/10 bg-[#121212] p-6 sm:grid-cols-[250px_minmax(0,1fr)] sm:gap-10 sm:p-8" data-guitar-player aria-label="Guitar chord player">
+	<div class="diagram">
+		{chords.map((chord, chordIndex) => (
+			<svg viewBox="0 0 260 324" data-diagram hidden={chordIndex !== 0} aria-hidden="true">
+				{Array.from({ length: fretCount }, (_, i) => (
+					<>
+						<line class="fret" x1={stringX(0)} x2={stringX(5)} y1={nutY + (i + 1) * fretGap} y2={nutY + (i + 1) * fretGap} />
+						<text class="fret-number" x="12" y={dotY(i + 1)}>{i + 1}</text>
+					</>
+				))}
+				<rect class="nut" x={stringX(0) - 2} y={nutY - 6} width={stringX(5) - stringX(0) + 4} height="7" rx="1.5" />
+				{strings.map((name, i) => (
+					<>
+						<line class="string" data-string={i} x1={stringX(i)} x2={stringX(i)} y1={nutY} y2={boardEnd} stroke-width={3 - i * 0.36} />
+						{chord.frets[i] <= 0 && <text class:list={['marker', chord.frets[i] < 0 && 'muted']} x={stringX(i)} y="22">{chord.frets[i] < 0 ? '×' : '○'}</text>}
+						<text class="string-name" x={stringX(i)} y={boardEnd + 18}>{name}</text>
+					</>
+				))}
+				{chord.barre && <rect class="dot" x={stringX(chord.barre.from) - 15} y={dotY(chord.barre.fret) - 15} width={stringX(chord.barre.to) - stringX(chord.barre.from) + 30} height="30" rx="15" />}
+				{chord.barre && <text class="finger" x={(stringX(chord.barre.from) + stringX(chord.barre.to)) / 2} y={dotY(chord.barre.fret)}>1</text>}
+				{chord.frets.map((fret, i) => fret > 0 && fret !== chord.barre?.fret && (
+					<>
+						<circle class="dot" cx={stringX(i)} cy={dotY(fret)} r="15" />
+						<text class="finger" x={stringX(i)} y={dotY(fret)}>{chord.fingers[i]}</text>
+					</>
+				))}
+			</svg>
+		))}
+		<div class="lanes" role="group" aria-label="Strings, low E to high e">
+			{strings.map((name, i) => <button type="button" data-lane={i} aria-label={`Pluck ${i === 0 ? 'low' : i === 5 ? 'high' : ''} ${name} string`}></button>)}
 		</div>
 	</div>
 
-	<div class="px-4 py-5 sm:px-6 sm:py-6">
-		<div class="fretboard" role="group" aria-label="Six-string fretboard. Select a string to pluck it.">
-			{strings.map((string, index) => (
-				<button class="guitar-string" type="button" data-string-index={index} data-fret={initialFrets[index]} aria-label={`Pluck ${string} string`}>
-					<span class="string-name">{string}</span>
-					<span class="fret-value" data-fret-value>{initialFrets[index] < 0 ? 'x' : initialFrets[index] === 0 ? '0' : ''}</span>
-					<span class="string-track" aria-hidden="true">
-						<span class="string-wire"></span>
-						{initialFrets[index] > 0 && <span class="fret-marker" data-fret-marker style={`--marker-position: ${(initialFrets[index] - 0.5) * 20}%`}>{initialFrets[index]}</span>}
-					</span>
-				</button>
+	<div>
+		<div class="flex items-center justify-between gap-4">
+			<p class="text-7xl font-semibold leading-none tracking-[-0.06em] text-neutral-100" data-chord-name>{chords[0].name}</p>
+			<button class="play-button" type="button" data-play aria-label="Play fingerpicking">
+				<svg viewBox="0 0 16 16" aria-hidden="true"><path data-play-icon d="M4 2.5v11l9-5.5z" /></svg>
+			</button>
+		</div>
+		<p class="mt-3 text-base text-neutral-400" aria-live="polite" data-chord-live><span data-chord-full>{chords[0].fullName}</span><span class="mx-2 text-neutral-600" aria-hidden="true">/</span><span class="font-mono text-sm text-amber-400" data-chord-notes>{chords[0].notes}</span></p>
+		<div class="mt-7 grid grid-cols-5 gap-2" role="group" aria-label="Chords">
+			{chords.map(({ name, fullName, notes, frets, bass }, i) => (
+				<button class="chord-button" type="button" data-chord={name} data-full={fullName} data-notes={notes} data-frets={frets.join(',')} data-bass={bass.join(',')} aria-label={fullName} aria-pressed={i === 0 ? 'true' : 'false'}>{name}</button>
 			))}
 		</div>
-		<div class="mt-4 flex items-center justify-between gap-3 font-mono text-[9px] text-neutral-500">
-			<span>Hover or tap a string to pluck</span>
-			<span class="hidden text-right sm:inline">E A D G B e <span class="text-amber-400">·</span> standard tuning</span>
-		</div>
-		<p class="sr-only" aria-live="polite" data-chord-status>Em9 selected</p>
+		<p class="mt-5 text-sm leading-6 text-neutral-400">Choose a chord to strum it, or play the strings one at a time.</p>
 	</div>
 </section>
 
 <style>
-	.guitar-player { color-scheme: dark; }
-	.fretboard { display: grid; gap: 3px; }
-	.guitar-string {
-		position: relative; display: grid; width: 100%; min-height: 31px;
-		grid-template-columns: 22px 25px minmax(0, 1fr); align-items: center; gap: 9px;
-		padding: 0; border: 0; background: transparent; color: inherit; text-align: left; cursor: pointer;
-	}
-	.string-name, .fret-value { z-index: 1; font: 10px ui-monospace, SFMono-Regular, Consolas, monospace; }
-	.string-name { color: #737373; }
-	.fret-value { color: #f59e0b; }
-	.string-track { position: relative; display: block; height: 100%; min-height: 31px; background: repeating-linear-gradient(90deg, transparent 0 calc(20% - 1px), #292929 calc(20% - 1px) 20%); }
-	.string-track::before, .string-track::after { position: absolute; top: 0; bottom: 0; width: 1px; content: ''; background: #292929; }
-	.string-track::before { left: 0; }
-	.string-track::after { right: 0; }
-	.string-wire { position: absolute; top: 50%; right: 0; left: 0; height: 1px; background: #535353; transform: translateY(-50%); transition: background 120ms ease, box-shadow 120ms ease; }
-	.guitar-string:nth-child(1) .string-wire, .guitar-string:nth-child(2) .string-wire { height: 2px; }
-	.fret-marker { position: absolute; z-index: 1; top: 50%; left: var(--marker-position); display: grid; width: 19px; height: 19px; place-items: center; border-radius: 50%; background: #f59e0b; color: #17120a; font: 9px ui-monospace, SFMono-Regular, Consolas, monospace; transform: translate(-50%, -50%); }
-	.guitar-string:hover .string-wire, .guitar-string:focus-visible .string-wire, .guitar-string.is-plucking .string-wire { background: #fbbf24; box-shadow: 0 0 9px #f59e0b66; }
-	.guitar-string.is-plucking .string-wire { animation: string-vibrate 230ms ease-out; }
-	.guitar-string:focus-visible { outline: 1px solid #f59e0b; outline-offset: 2px; }
-	@keyframes string-vibrate { 0%, 100% { transform: translateY(-50%) scaleY(1); } 20% { transform: translateY(calc(-50% - 2px)) scaleY(2); } 45% { transform: translateY(calc(-50% + 2px)) scaleY(1.7); } 70% { transform: translateY(calc(-50% - 1px)) scaleY(1.3); } }
-	@media (prefers-reduced-motion: reduce) { .guitar-string.is-plucking .string-wire { animation-duration: 1ms; } }
+	.diagram { position: relative; width: 100%; max-width: 250px; margin-inline: auto; }
+	.diagram svg { width: 100%; height: auto; }
+	.diagram svg[hidden] { display: none; }
+	text { text-anchor: middle; dominant-baseline: central; font-family: var(--font-sans); }
+	.fret { stroke: #4a4a4a; stroke-width: 1.5; }
+	.nut { fill: #ededed; }
+	.string { stroke: #a8a29a; transform-box: fill-box; }
+	.fret-number, .string-name { fill: #8f8f8f; font-size: 13px; }
+	.marker { fill: #ededed; font-size: 20px; }
+	.marker.muted { fill: #8f8f8f; font-size: 24px; }
+	.dot { fill: #f59e0b; }
+	.finger { fill: #17120a; font-size: 16px; font-weight: 600; }
+	.string.is-plucking { stroke: #fbbf24; animation: vibrate 320ms ease-out; }
+	.lanes { position: absolute; inset: 0 7.6923%; display: grid; grid-template-columns: repeat(6, 1fr); }
+	.lanes button { cursor: pointer; border-radius: 6px; }
+	.chord-button { min-height: 44px; border: 1px solid #ffffff1f; border-radius: 8px; color: #d4d4d4; font-weight: 500; cursor: pointer; transition: border-color 150ms, color 150ms, background 150ms; }
+	.chord-button:hover { border-color: #ffffff59; color: #fff; }
+	.chord-button[aria-pressed='true'] { border-color: #f59e0b; background: #f59e0b; color: #17120a; }
+	.play-button { display: grid; flex: none; width: 52px; height: 52px; place-items: center; border: 1px solid #ffffff2e; border-radius: 50%; cursor: pointer; transition: border-color 150ms; }
+	.play-button:hover { border-color: #f59e0b; }
+	.play-button svg { width: 18px; height: 18px; fill: #f59e0b; }
+	@keyframes vibrate { 0%, 100% { transform: none; } 15%, 55% { transform: translateX(-2px); } 35%, 75% { transform: translateX(2px); } }
+	@media (prefers-reduced-motion: reduce) { .string.is-plucking { animation: none; } }
 </style>
 
 <script>
-	interface GuitarChord {
-		name: string;
-		frets: number[];
-	}
+	import { pluckSamples } from '../utils/pluck';
 
 	const openStringMidi = [40, 45, 50, 55, 59, 64];
-	const playerElements = document.querySelectorAll<HTMLElement>('[data-guitar-player]');
+	const strumGap = 0.038;
+	// One bar of eighth notes: the thumb alternates bass strings while the fingers roll G, B and high e.
+	const pickingPattern = ['bass', 3, 4, 5, 'alternate', 3, 4, 3] as const;
+	const eighthNote = 0.3;
+	const icons = { play: 'M4 2.5v11l9-5.5z', stop: 'M3 3h10v10H3z' };
 
-	for (const player of playerElements) {
-		const buttons = [...player.querySelectorAll<HTMLButtonElement>('.guitar-string')];
-		const presets = [...player.querySelectorAll<HTMLButtonElement>('.chord-preset')];
-		const status = player.querySelector<HTMLElement>('[data-chord-status]');
-		let chord: GuitarChord = { name: 'Em9', frets: [0, 2, 0, 0, 0, 2] };
-		let audioContext: AudioContext | undefined;
+	for (const player of document.querySelectorAll<HTMLElement>('[data-guitar-player]')) {
+		const diagrams = [...player.querySelectorAll<SVGElement>('[data-diagram]')];
+		const lanes = [...player.querySelectorAll<HTMLButtonElement>('[data-lane]')];
+		const buttons = [...player.querySelectorAll<HTMLButtonElement>('[data-chord]')];
+		const buffers = new Map<number, AudioBuffer>();
+		const ringing: (GainNode | undefined)[] = [];
+		const playButton = player.querySelector<HTMLButtonElement>('[data-play]')!;
+		const liveRegion = player.querySelector('[data-chord-live]')!;
+		const readNumbers = (value = '') => value.split(',').map(Number);
+		let selected = 0;
+		let frets = readNumbers(buttons[0].dataset.frets);
+		let context: AudioContext | undefined;
+		let body: AudioNode | undefined;
+		let playing = false;
+		let step = 0;
+		let nextNote = 0;
+		let timer = 0;
 
-		const getAudioContext = (): AudioContext => {
-			if (!audioContext) audioContext = new AudioContext();
-			return audioContext;
+		const getAudio = () => {
+			if (!context || !body) {
+				context = new AudioContext();
+				// Two gentle resonances stand in for the guitar's wooden body.
+				const air = new BiquadFilterNode(context, { type: 'peaking', frequency: 110, Q: 1.2, gain: 4 });
+				const top = new BiquadFilterNode(context, { type: 'peaking', frequency: 220, Q: 1.5, gain: 3 });
+				const limiter = new DynamicsCompressorNode(context, { threshold: -14, ratio: 6, attack: 0.003, release: 0.2 });
+				air.connect(top).connect(limiter).connect(context.destination);
+				body = air;
+			}
+			return { context, body };
 		};
 
-		const pluck = async (stringIndex: number, fret: number): Promise<void> => {
-			if (fret < 0) return;
-			const context = getAudioContext();
-			if (context.state === 'suspended') await context.resume();
+		const pluck = (string: number, delay = 0) => {
+			if (frets[string] < 0) return;
+			const { context, body } = getAudio();
+			const midi = openStringMidi[string] + frets[string];
+			let buffer = buffers.get(midi);
+			if (!buffer) {
+				const samples = pluckSamples(440 * 2 ** ((midi - 69) / 12), context.sampleRate);
+				buffer = new AudioBuffer({ length: samples.length, sampleRate: context.sampleRate });
+				buffer.copyToChannel(samples, 0);
+				buffers.set(midi, buffer);
+			}
 
-			const now = context.currentTime;
-			const frequency = 440 * 2 ** ((openStringMidi[stringIndex] + fret - 69) / 12);
-			const oscillator = context.createOscillator();
-			const overtone = context.createOscillator();
-			const filter = context.createBiquadFilter();
-			const gain = context.createGain();
-			const overtoneGain = context.createGain();
+			const start = context.currentTime + delay;
+			// A string can only ring one note at a time.
+			ringing[string]?.gain.setTargetAtTime(0, start, 0.012);
+			const gain = new GainNode(context, { gain: 0.3 });
+			const source = new AudioBufferSourceNode(context, { buffer });
+			source.connect(gain).connect(body);
+			source.start(start);
+			ringing[string] = gain;
 
-			oscillator.type = 'triangle';
-			oscillator.frequency.setValueAtTime(frequency, now);
-			overtone.type = 'sine';
-			overtone.frequency.setValueAtTime(frequency * 2.01, now);
-			filter.type = 'lowpass';
-			filter.Q.setValueAtTime(0.65, now);
-			filter.frequency.setValueAtTime(Math.min(5200, frequency * 12), now);
-			filter.frequency.exponentialRampToValueAtTime(Math.max(380, frequency * 2.2), now + 0.45);
-			gain.gain.setValueAtTime(0.0001, now);
-			gain.gain.linearRampToValueAtTime(0.18, now + 0.008);
-			gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.25);
-			overtoneGain.gain.setValueAtTime(0.24, now);
-			oscillator.connect(filter);
-			overtone.connect(overtoneGain);
-			overtoneGain.connect(filter);
-			filter.connect(gain);
-			gain.connect(context.destination);
-			oscillator.start(now);
-			overtone.start(now);
-			oscillator.stop(now + 1.3);
-			overtone.stop(now + 1.3);
-
-			const button = buttons[stringIndex];
-			button.classList.remove('is-plucking');
-			void button.offsetWidth;
-			button.classList.add('is-plucking');
-			window.setTimeout(() => button.classList.remove('is-plucking'), 260);
+			const line = diagrams[selected].querySelector(`[data-string="${string}"]`);
+			window.setTimeout(() => {
+				line?.classList.remove('is-plucking');
+				line?.getBoundingClientRect();
+				line?.classList.add('is-plucking');
+			}, delay * 1000);
 		};
 
-		for (const [index, button] of buttons.entries()) {
-			button.addEventListener('pointerenter', (event) => {
-				if (event.pointerType === 'mouse') void pluck(index, chord.frets[index]);
-			});
-			button.addEventListener('click', () => void pluck(index, chord.frets[index]));
+		for (const diagram of diagrams) {
+			diagram.addEventListener('animationend', (event) => (event.target as Element).classList.remove('is-plucking'));
 		}
 
-		for (const preset of presets) {
-			preset.addEventListener('click', () => {
-				const context = getAudioContext();
-				if (context.state === 'suspended') void context.resume();
-				const frets = preset.dataset.frets?.split(',').map(Number);
-				if (!frets || frets.length !== 6) return;
-				chord = { name: preset.dataset.chord ?? 'Chord', frets };
-				for (const [index, button] of buttons.entries()) {
-					const fret = frets[index];
-					button.dataset.fret = String(fret);
-					button.setAttribute('aria-label', `${fret < 0 ? 'Muted' : 'Pluck'} ${['E', 'A', 'D', 'G', 'B', 'e'][index]} string${fret > 0 ? ` at fret ${fret}` : ''}`);
-					const label = button.querySelector<HTMLElement>('[data-fret-value]');
-					const oldMarker = button.querySelector<HTMLElement>('[data-fret-marker]');
-					oldMarker?.remove();
-					if (label) label.textContent = fret < 0 ? 'x' : fret === 0 ? '0' : '';
-					if (fret > 0) {
-						const marker = document.createElement('span');
-						marker.className = 'fret-marker';
-						marker.dataset.fretMarker = '';
-						marker.style.setProperty('--marker-position', `${(fret - 0.5) * 20}%`);
-						marker.textContent = String(fret);
-						button.querySelector('.string-track')?.append(marker);
-					}
-				}
-				for (const item of presets) {
-					const selected = item === preset;
-					item.classList.toggle('is-selected', selected);
-					item.classList.toggle('border-amber-400/50', selected);
-					item.classList.toggle('bg-amber-400/10', selected);
-					item.classList.toggle('text-amber-300', selected);
-					item.classList.toggle('border-white/10', !selected);
-					item.classList.toggle('text-neutral-400', !selected);
-					item.setAttribute('aria-pressed', String(selected));
-				}
-				if (status) status.textContent = `${chord.name} selected`;
-				frets.forEach((fret, index) => {
-					if (fret >= 0) window.setTimeout(() => void pluck(index, fret), index * 45);
-				});
+		for (const [string, lane] of lanes.entries()) {
+			lane.addEventListener('click', async () => {
+				await getAudio().context.resume();
+				pluck(string);
+			});
+			// Once sound is on, sweeping the mouse across the strings strums them.
+			lane.addEventListener('pointerenter', (event) => {
+				if (event.pointerType === 'mouse' && event.buttons === 0 && context?.state === 'running') pluck(string);
+			});
+		}
+
+		const showChord = (index: number) => {
+			selected = index;
+			const { dataset } = buttons[index];
+			frets = readNumbers(dataset.frets);
+			// Silence strings the new shape mutes.
+			frets.forEach((fret, string) => {
+				if (fret < 0 && context) ringing[string]?.gain.setTargetAtTime(0, context.currentTime, 0.012);
+			});
+			diagrams.forEach((diagram, i) => diagram.toggleAttribute('hidden', i !== index));
+			buttons.forEach((item, i) => item.setAttribute('aria-pressed', String(i === index)));
+			player.querySelector('[data-chord-name]')!.textContent = dataset.chord ?? '';
+			player.querySelector('[data-chord-full]')!.textContent = dataset.full ?? '';
+			player.querySelector('[data-chord-notes]')!.textContent = dataset.notes ?? '';
+		};
+
+		const strum = () => {
+			frets
+				.flatMap((fret, string) => (fret < 0 ? [] : [string]))
+				.forEach((string, order) => pluck(string, order * strumGap));
+		};
+
+		// Plays one note, then queues the next. After each bar it moves to the next chord.
+		const pickNext = () => {
+			if (!playing || !context) return;
+			if (step === pickingPattern.length) {
+				step = 0;
+				showChord((selected + 1) % buttons.length);
+			}
+			const [bass, alternate] = readNumbers(buttons[selected].dataset.bass);
+			const note = pickingPattern[step];
+			pluck(note === 'bass' ? bass : note === 'alternate' ? alternate : note, Math.max(0, nextNote - context.currentTime));
+			step += 1;
+			nextNote += eighthNote;
+			timer = window.setTimeout(pickNext, Math.max(0, (nextNote - context.currentTime - 0.05) * 1000));
+		};
+
+		const startBar = () => {
+			window.clearTimeout(timer);
+			step = 0;
+			nextNote = getAudio().context.currentTime + 0.05;
+			pickNext();
+		};
+
+		const setPlaying = (value: boolean) => {
+			playing = value;
+			window.clearTimeout(timer);
+			// Avoid announcing every chord change to screen readers during playback.
+			liveRegion.setAttribute('aria-live', playing ? 'off' : 'polite');
+			playButton.setAttribute('aria-label', playing ? 'Stop fingerpicking' : 'Play fingerpicking');
+			player.querySelector('[data-play-icon]')!.setAttribute('d', playing ? icons.stop : icons.play);
+		};
+
+		playButton.addEventListener('click', async () => {
+			setPlaying(!playing);
+			if (!playing) return;
+			await getAudio().context.resume();
+			if (playing) startBar();
+		});
+
+		// Browsers slow timers in background tabs, which would break the rhythm.
+		document.addEventListener('visibilitychange', () => {
+			if (document.hidden && playing) setPlaying(false);
+		});
+
+		for (const [index, button] of buttons.entries()) {
+			button.addEventListener('click', async () => {
+				showChord(index);
+				await getAudio().context.resume();
+				if (selected !== index) return;
+				if (playing) startBar();
+				else strum();
 			});
 		}
 	}
-
 </script>

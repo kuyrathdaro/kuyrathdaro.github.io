@@ -1,21 +1,47 @@
 ---
+import SectionHeading from './SectionHeading.astro';
+import { icons } from '../content/icons';
 import { profile } from '../content/profile';
+
+const handle = (url: string) => url.split('/').at(-1)?.replace('@', '') ?? url;
+
+const groups = [
+	{
+		area: 'Work',
+		note: 'Jobs, projects, and collaboration',
+		links: [
+			{ icon: icons.email, name: 'Email', label: 'Email', href: `mailto:${profile.email}` },
+			{ icon: icons.linkedin, name: 'LinkedIn', label: 'LinkedIn', href: profile.linkedin },
+			{ icon: icons.github, name: 'GitHub', label: 'GitHub', href: profile.github },
+		],
+	},
+	{
+		area: 'Social',
+		note: 'Acoustic guitar and saying hello',
+		links: [
+			{ icon: icons.x, name: 'X', label: handle(profile.x), href: profile.x },
+			{ icon: icons.tiktok, name: 'TikTok', label: handle(profile.tiktok), href: profile.tiktok },
+		],
+	},
+];
 ---
 
-<section class="contact-section" id="contact" aria-labelledby="contact-title">
-	<div class="wrap contact-inner">
-		<div class="section-label"><span>05</span><span>CONTACT</span></div>
-		<div class="contact-content">
-			<p class="eyebrow">HAVE A GOOD ONE IN MIND?</p>
-			<h2 id="contact-title">Let’s make<br />something <span>matter.</span></h2>
-			<div class="contact-bottom">
-				<p>Open to thoughtful conversations and interesting problems.</p>
-				<div class="contact-links">
-					{profile.email && <a href={`mailto:${profile.email}`}>{profile.email} <span aria-hidden="true">↗</span></a>}
-					<a href={profile.github} target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>
-					{profile.linkedin && <a href={profile.linkedin} target="_blank" rel="noreferrer">LinkedIn <span aria-hidden="true">↗</span></a>}
+<section id="contact" class="scroll-mt-24 py-16 sm:py-20" aria-labelledby="contact-title">
+	<SectionHeading number="05" title="Contact" id="contact-title" />
+	<p class="mt-6 max-w-md text-base leading-7 text-neutral-400">For work, reach me by email, LinkedIn, or GitHub. For everything else, find me on social media.</p>
+	<div class="mt-8 divide-y divide-white/10 border-t border-white/10">
+		{groups.map(({ area, note, links }) => (
+			<div class="grid gap-3 py-7 sm:grid-cols-[170px_minmax(0,1fr)] sm:gap-8">
+				<div>
+					<h3 class="text-base font-medium text-amber-400">{area}</h3>
+					<p class="mt-1 text-sm leading-6 text-neutral-400">{note}</p>
 				</div>
+				<ul class="flex flex-wrap items-baseline gap-x-8 gap-y-4 text-2xl font-medium tracking-[-0.03em] text-neutral-300 sm:text-3xl">
+					{links.map(({ icon, name, label, href }) => (
+						<li><a class="inline-flex items-center gap-3 transition hover:text-amber-400" href={href} target={href.startsWith('http') ? '_blank' : undefined} rel={href.startsWith('http') ? 'noreferrer' : undefined} aria-label={name === label ? undefined : `${name}: ${label}`}><svg class="h-5 w-5 shrink-0 fill-current sm:h-6 sm:w-6" viewBox="0 0 24 24" aria-hidden="true"><path d={icon} /></svg>{label}</a></li>
+					))}
+				</ul>
 			</div>
-		</div>
+		))}
 	</div>
 </section>

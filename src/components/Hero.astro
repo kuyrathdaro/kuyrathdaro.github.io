@@ -1,24 +1,36 @@
 ---
+import { Image } from 'astro:assets';
+import avatar from '../assets/avatar.jpg';
 import { profile } from '../content/profile';
 ---
 
-<section class="hero wrap" id="top" aria-labelledby="hero-title">
-	<div class="hero-copy">
-		<p class="eyebrow"><span class="status-dot"></span>{profile.role}</p>
-		<h1 id="hero-title">Building software<br />with <span>intention.</span></h1>
-		<div class="hero-bottom">
-			<p class="hero-intro">{profile.intro}</p>
-			<div class="hero-links" aria-label="Social links">
-				<a href={profile.github} target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>
-				{profile.linkedin && <a href={profile.linkedin} target="_blank" rel="noreferrer">LinkedIn <span aria-hidden="true">↗</span></a>}
-			</div>
+<section id="home" class="border-b border-white/10 pb-16 pt-8 sm:pb-20 sm:pt-12" aria-labelledby="home-title">
+	<div class="stage">
+		<div class="portrait">
+			<Image src={avatar} alt={`Portrait of ${profile.name}`} width={460} height={460} loading="eager" fetchpriority="high" />
 		</div>
+		<h1 id="home-title">{profile.shortName}<i aria-hidden="true">.</i></h1>
 	</div>
-	<div class="hero-art" aria-hidden="true">
-		<div class="orbit orbit-outer"></div>
-		<div class="orbit orbit-inner"></div>
-		<div class="hero-monogram">K<span>.</span></div>
-		<span class="art-caption">DESIGNING FOR THE LONG RUN</span>
-	</div>
-	<div class="hero-index"><span>01</span><span>—</span><span>04</span></div>
+
+	<p class="mt-12 text-3xl font-medium leading-[1.15] tracking-[-0.04em] text-[#ededed] sm:mt-16 sm:text-[2.75rem]">I build software, break it to learn, and play <span class="text-amber-400">guitar.</span></p>
+	<p class="mt-6 max-w-lg text-base leading-7 text-neutral-400">{profile.intro}</p>
 </section>
+
+<style>
+	/* Wider than the text column, but always narrower than the screen so nothing scrolls sideways. */
+	.stage { position: relative; left: 50%; display: grid; width: 100%; justify-items: center; transform: translateX(-50%); }
+	.portrait { width: min(72vw, 300px); aspect-ratio: 4 / 5; overflow: hidden; border-radius: 4px; animation: reveal 900ms cubic-bezier(0.2, 0.7, 0.1, 1) both; }
+	.portrait :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 22% 50%; }
+	h1 { position: relative; z-index: 1; margin-top: -0.5em; color: #f5f5f5; font-size: min(37vw, 14rem); font-weight: 600; line-height: 0.86; letter-spacing: -0.065em; text-align: center; animation: rise 900ms 150ms cubic-bezier(0.2, 0.7, 0.1, 1) both; }
+	h1 i { color: #fbbf24; font-style: normal; }
+
+	@media (min-width: 768px) {
+		.stage { width: min(100vw - 64px, 1120px); }
+		.portrait { width: min(34vw, 350px); }
+		h1 { margin-top: -0.56em; font-size: min(28vw, 310px); }
+	}
+
+	@keyframes reveal { from { clip-path: inset(100% 0 0); } to { clip-path: inset(0); } }
+	@keyframes rise { from { opacity: 0; transform: translateY(0.25em); } to { opacity: 1; transform: none; } }
+	@media (prefers-reduced-motion: reduce) { .portrait, h1 { animation: none; } }
+</style>

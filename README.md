@@ -1,12 +1,12 @@
-# Kuyrath Daro — Software Engineer & Guitar Player
+# Rathdaro Kuy — Software Engineer & Ethical Hacker
 
-A minimalist, dark personal portfolio for a software engineer who also plays guitar. Built as a fast, single-page Astro site with a warm amber accent and a small interactive guitar chord player.
+A minimalist, dark personal portfolio for a software engineer, self-taught ethical hacker, and guitar player. Built as a fast Astro site with a journal, a warm amber accent and a small interactive guitar chord player.
 
 ## Features
 
-- Responsive single-page layout with anchor navigation for Home, Skills, Experience, Projects, and Contact.
+- Responsive home page with anchor navigation, plus a journal for posts and photos.
 - Dark visual theme with amber details and monospace section labels.
-- Interactive six-string fretboard with Em9, Cmaj9, Am11, and Dadd9 presets.
+- Interactive guitar chord diagrams for C, G, Am, Em, and F, with finger numbers, strumming, and fingerpicking playback.
 - Guitar notes synthesized in the browser with the Web Audio API. The site does not load audio files or use external music APIs.
 - Skills, experience, and contact information kept easy to customize.
 - Static output suitable for GitHub Pages deployment.
@@ -40,6 +40,7 @@ Astro serves the site locally at `http://localhost:4321`. Stop the background se
 ## Customize the portfolio
 
 - Update the introduction, social links, and personal details in `src/content/profile.ts`.
+- Add a journal entry by copying `src/content/journal/_template.md` to a new file in the same folder, such as `my-first-post.md`. Put any image beside it. Files starting with `_` are not published.
 - Edit the page sections in `src/pages/index.astro` and reusable components in `src/components/`.
 - Adjust global colors and base styles in `src/styles/global.css`.
 - Change chord shapes and guitar behavior in `src/components/GuitarPlayer.astro`.

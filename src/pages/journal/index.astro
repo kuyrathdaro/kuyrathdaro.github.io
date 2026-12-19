@@ -1,0 +1,40 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import Navbar from '../../components/Navbar.astro';
+import { profile } from '../../content/profile';
+import { formatDate, isoDate } from '../../utils/date';
+
+const entries = (await getCollection('journal')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+---
+
+<Layout title={`Journal — ${profile.name}`} description={`Stories, milestones, and lessons from ${profile.name}.`}>
+	<div class="mx-auto max-w-2xl px-5 sm:px-8">
+		<Navbar />
+		<main class="py-16 sm:py-20">
+			<h1 class="text-4xl font-semibold tracking-[-0.055em] text-[#ededed] sm:text-5xl">Journal<span class="text-amber-400">.</span></h1>
+			<p class="mt-5 max-w-lg text-base leading-7 text-neutral-400">Stories, milestones, and things I’ve learned along the way.</p>
+
+			{entries.length ? (
+				<ul class="mt-12 divide-y divide-white/10 border-t border-white/10">
+					{entries.map(({ id, data }) => (
+						<li class="py-7">
+							<a class="group block" href={data.url ?? `/journal/${id}/`} target={data.url && '_blank'} rel={data.url && 'noreferrer'}>
+								{data.image && <Image class="mb-5 h-auto w-full rounded-lg" src={data.image} alt={data.imageAlt ?? ''} width={1200} />}
+								<div class="flex items-baseline justify-between gap-4">
+									<h2 class="text-xl font-medium text-neutral-100 transition group-hover:text-amber-400">{data.title}{data.url && <span aria-hidden="true"> ↗</span>}</h2>
+									<time class="shrink-0 font-mono text-sm text-neutral-400" datetime={isoDate(data.date, data.yearOnly)}>{formatDate(data.date, data.yearOnly)}</time>
+								</div>
+								{data.description && <p class="mt-2 text-sm leading-6 text-neutral-400">{data.description}</p>}
+							</a>
+						</li>
+					))}
+				</ul>
+			) : (
+				<p class="mt-12 border-t border-white/10 pt-7 text-sm text-neutral-400">Nothing here yet. The first entry is on its way.</p>
+			)}
+		</main>
+		<footer class="border-t border-white/10 py-6 font-mono text-sm text-neutral-400">© {new Date().getFullYear()} {profile.name}</footer>
+	</div>
+</Layout>

@@ -1,79 +1,50 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import Navbar from '../components/Navbar.astro';
+import Hero from '../components/Hero.astro';
 import GuitarPlayer from '../components/GuitarPlayer.astro';
+import Skills from '../components/Skills.astro';
+import Experience from '../components/Experience.astro';
+import Contact from '../components/Contact.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import { profile } from '../content/profile';
-
-const skills = ['TypeScript', 'Astro', 'React', 'Node.js', 'Tailwind CSS', 'PostgreSQL', 'Git', 'Docker'];
 ---
 
 <Layout>
 	<div class="mx-auto max-w-2xl px-5 sm:px-8">
-		<header class="sticky top-0 z-20 -mx-5 border-b border-white/10 bg-[#0a0a0a]/90 px-5 backdrop-blur sm:-mx-8 sm:px-8">
-			<nav class="mx-auto flex h-16 max-w-2xl items-center justify-between font-mono text-xs text-neutral-400" aria-label="Main navigation">
-				<a class="font-semibold tracking-tight text-neutral-100 transition hover:text-amber-400" href="#home">KD<span class="text-amber-400">.</span></a>
-				<div class="flex gap-6 sm:gap-8">
-					<a class="transition hover:text-amber-400" href="#skills">Skills</a>
-					<a class="transition hover:text-amber-400" href="#experience">Experience</a>
-					<a class="transition hover:text-amber-400" href="#projects">Projects</a>
-					<a class="transition hover:text-amber-400" href="#contact">Contact</a>
-				</div>
-			</nav>
-		</header>
+		<Navbar />
 
 		<main>
-			<section id="home" class="scroll-mt-24 border-b border-white/10 pb-16 pt-20 sm:pb-20 sm:pt-28" aria-labelledby="home-title">
-				<p class="mb-5 font-mono text-xs uppercase tracking-[0.18em] text-amber-400">Software engineer <span class="text-neutral-600">/</span> guitar player</p>
-				<h1 id="home-title" class="max-w-xl text-4xl font-semibold leading-[1.08] tracking-[-0.055em] text-[#ededed] sm:text-6xl">Building thoughtful software. Finding the right <span class="text-amber-400">chord.</span></h1>
-				<p class="mt-6 max-w-lg text-base leading-7 text-neutral-400">{profile.intro} Away from the screen, I’m usually learning a new song or exploring the warm edges of a good chord.</p>
-				<div class="mt-6 flex gap-5 font-mono text-xs text-neutral-300">
-					<a class="transition hover:text-amber-400" href={profile.github} target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>
-					{profile.linkedin && <a class="transition hover:text-amber-400" href={profile.linkedin} target="_blank" rel="noreferrer">LinkedIn <span aria-hidden="true">↗</span></a>}
-				</div>
-				<div class="mt-12 sm:mt-16"><GuitarPlayer /></div>
+			<Hero />
+
+			<section id="about" class="scroll-mt-24 border-b border-white/10 py-16 sm:py-20" aria-labelledby="about-title">
+				<SectionHeading number="01" title="About" id="about-title" />
+				<dl class="mt-7 divide-y divide-white/10">
+					{profile.pursuits.map(({ verb, title, text }) => (
+						<div class="grid gap-1 py-5 sm:grid-cols-[110px_minmax(0,1fr)]">
+							<dt class="font-mono text-base leading-7 text-amber-400">{verb}</dt>
+							<dd><p class="text-lg font-medium text-neutral-100">{title}</p><p class="mt-1 text-base leading-7 text-neutral-400">{text}</p></dd>
+						</div>
+					))}
+				</dl>
+				<div class="mt-5"><GuitarPlayer /></div>
 			</section>
 
-			<section id="skills" class="scroll-mt-24 border-b border-white/10 py-14 sm:py-16" aria-labelledby="skills-title">
-				<SectionHeading number="01" title="Skills" id="skills-title" />
-				<ul class="mt-7 flex flex-wrap gap-2.5" aria-label="Technical skills">
-					{skills.map((skill) => <li class="rounded-md border border-white/10 bg-[#121212] px-3 py-2 font-mono text-xs text-neutral-300">{skill}</li>)}
-				</ul>
-			</section>
+			<Skills />
+			<Experience />
 
-			<section id="experience" class="scroll-mt-24 border-b border-white/10 py-14 sm:py-16" aria-labelledby="experience-title">
-				<SectionHeading number="02" title="Experience" id="experience-title" />
-				<div class="mt-8 border-l border-white/10 pl-5">
-					<article class="relative pb-2">
-						<span class="absolute -left-[25px] top-1.5 h-2 w-2 rounded-full bg-amber-400" aria-hidden="true"></span>
-						<p class="font-mono text-[11px] text-neutral-500">2023 — PRESENT</p>
-						<h3 class="mt-2 text-base font-medium text-neutral-100">Software Engineer <span class="text-neutral-500">·</span> Company Name</h3>
-						<p class="mt-2 max-w-lg text-sm leading-6 text-neutral-400">Building reliable product experiences and services, working across the stack to turn complex needs into clear, maintainable software.</p>
-					</article>
-				</div>
-			</section>
-
-			<section id="projects" class="scroll-mt-24 border-b border-white/10 py-14 sm:py-16" aria-labelledby="projects-title">
-				<SectionHeading number="03" title="Projects" id="projects-title" />
+			<section id="projects" class="scroll-mt-24 border-b border-white/10 py-16 sm:py-20" aria-labelledby="projects-title">
+				<SectionHeading number="04" title="Projects" id="projects-title" />
 				<div class="mt-7 rounded-lg border border-dashed border-white/15 bg-[#121212] px-6 py-9 text-center sm:py-11">
-					<p class="font-mono text-xs uppercase tracking-[0.16em] text-amber-400">Coming Soon</p>
+					<p class="font-mono text-sm uppercase tracking-[0.16em] text-amber-400">Coming Soon</p>
 					<p class="mt-3 text-sm text-neutral-400">Builds and case studies are currently being tuned up.</p>
 				</div>
 			</section>
 
-			<section id="contact" class="scroll-mt-24 py-14 sm:py-16" aria-labelledby="contact-title">
-				<SectionHeading number="04" title="Contact" id="contact-title" />
-				<div class="mt-6 flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
-					<p class="max-w-sm text-sm leading-6 text-neutral-400">Have an interesting problem, a song recommendation, or just want to say hello? My inbox is open.</p>
-					<div class="flex flex-wrap gap-x-5 gap-y-3 font-mono text-xs text-neutral-300">
-						{profile.email ? <a class="transition hover:text-amber-400" href={`mailto:${profile.email}`}>Email ↗</a> : <a class="transition hover:text-amber-400" href="mailto:hello@example.com">Email ↗</a>}
-						<a class="transition hover:text-amber-400" href={profile.github} target="_blank" rel="noreferrer">GitHub ↗</a>
-						<a class="transition hover:text-amber-400" href={profile.linkedin || 'https://www.linkedin.com/'} target="_blank" rel="noreferrer">LinkedIn ↗</a>
-					</div>
-				</div>
-			</section>
+			<Contact />
 		</main>
 
-		<footer class="flex flex-col gap-2 border-t border-white/10 py-6 font-mono text-[10px] text-neutral-500 sm:flex-row sm:items-center sm:justify-between">
+		<footer class="flex flex-col gap-2 border-t border-white/10 py-6 font-mono text-sm text-neutral-400 sm:flex-row sm:items-center sm:justify-between">
 			<p>© {new Date().getFullYear()} {profile.name}</p>
 			<p>Built with Astro <span class="text-amber-400">&amp;</span> a little distortion</p>
 		</footer>

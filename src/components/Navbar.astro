@@ -1,7 +1,83 @@
-<header class="site-header wrap">
-	<a class="wordmark" href="#top" aria-label="Go to top">KD<span>.</span></a>
-	<nav aria-label="Main navigation">
-		<a href="#about">About</a>
-		<a href="#contact">Contact</a>
+---
+import { profile } from '../content/profile';
+
+const isJournal = Astro.url.pathname.startsWith('/journal');
+const links = [
+	...['About', 'Skills', 'Experience', 'Projects', 'Contact'].map((label) => ({
+		label,
+		href: `/#${label.toLowerCase()}`,
+		section: label.toLowerCase(),
+		current: undefined,
+	})),
+	{ label: 'Journal', href: '/journal/', section: undefined, current: isJournal ? ('page' as const) : undefined },
+];
+const linkClass = 'transition hover:text-amber-400 aria-[current]:text-amber-400';
+---
+
+<header class="sticky top-0 z-20 -mx-5 border-b border-white/10 bg-[#0a0a0a]/90 px-5 backdrop-blur sm:-mx-8 sm:px-8" data-navbar>
+	<nav class="flex min-h-18 items-center justify-between text-base font-medium text-neutral-300" aria-label="Main navigation">
+		<a class="text-2xl font-semibold tracking-tight text-neutral-100 transition hover:text-amber-400" href="/" aria-label={`${profile.name} home`}>{profile.shortName[0]}<span class="text-amber-400">.</span></a>
+
+		<div class="hidden gap-x-7 sm:flex">
+			{links.map(({ label, href, section, current }) => (
+				<a class:list={['py-2', linkClass]} href={href} data-section={section} aria-current={current}>{label}</a>
+			))}
+		</div>
+
+		<details class="sm:hidden" data-menu>
+			<summary class="-mr-3 flex min-h-11 cursor-pointer list-none items-center px-3 [&::-webkit-details-marker]:hidden">Menu</summary>
+			<div class="absolute inset-x-0 top-full border-b border-white/10 bg-[#0a0a0a] px-5 pb-4">
+				{links.map(({ label, href, section, current }) => (
+					<a class:list={['flex min-h-12 items-center border-t border-white/10 text-lg first:border-t-0', linkClass]} href={href} data-section={section} aria-current={current}>{label}</a>
+				))}
+			</div>
+		</details>
 	</nav>
 </header>
+
+<script>
+	const navbar = document.querySelector<HTMLElement>('[data-navbar]')!;
+	const menu = navbar.querySelector<HTMLDetailsElement>('[data-menu]')!;
+	const links = [...navbar.querySelectorAll<HTMLAnchorElement>('[data-section]')];
+	const sections = [...new Set(links.map((link) => link.dataset.section!))]
+		.map((id) => document.getElementById(id))
+		.filter((section) => section !== null);
+
+	// Highlight the section crossing a line a third of the way down the screen.
+	const updateCurrent = () => {
+		const line = window.innerHeight / 3;
+		const atBottom = window.scrollY > 0 && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+		const current = atBottom ? sections.at(-1) : sections.findLast((section) => section.getBoundingClientRect().top <= line);
+		for (const link of links) {
+			if (link.dataset.section === current?.id) link.setAttribute('aria-current', 'location');
+			else link.removeAttribute('aria-current');
+		}
+	};
+
+	if (sections.length) {
+		let queued = false;
+		const queueUpdate = () => {
+			if (queued) return;
+			queued = true;
+			requestAnimationFrame(() => {
+				queued = false;
+				updateCurrent();
+			});
+		};
+		window.addEventListener('scroll', queueUpdate, { passive: true });
+		window.addEventListener('resize', queueUpdate);
+		updateCurrent();
+	}
+
+	menu.addEventListener('click', (event) => {
+		if ((event.target as Element).closest('a')) menu.open = false;
+	});
+	document.addEventListener('click', (event) => {
+		if (!menu.contains(event.target as Node)) menu.open = false;
+	});
+	document.addEventListener('keydown', (event) => {
+		if (event.key !== 'Escape' || !menu.open) return;
+		menu.open = false;
+		menu.querySelector('summary')?.focus();
+	});
+</script>

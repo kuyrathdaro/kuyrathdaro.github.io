@@ -1,28 +1,21 @@
 ---
+import SectionHeading from './SectionHeading.astro';
 import { profile } from '../content/profile';
-
-const skillGroups = Object.entries(profile.skills);
-const hasSkills = skillGroups.some(([, skills]) => skills.length > 0);
 ---
 
-<section class="section wrap" aria-labelledby="skills-title">
-	<div class="section-label"><span>02</span><span>TOOLKIT</span></div>
-	<div class="section-content">
-		<div class="section-heading">
-			<h2 id="skills-title">Tools I work with</h2>
-			<p>Technologies are added as the details take shape.</p>
-		</div>
-		{hasSkills ? (
-			<div class="skill-list">
-				{skillGroups.filter(([, skills]) => skills.length > 0).map(([category, skills]) => (
-					<div class="skill-row">
-						<h3>{category}</h3>
-						<p>{skills.join(' · ')}</p>
-					</div>
-				))}
+<section id="skills" class="scroll-mt-24 border-b border-white/10 py-16 sm:py-20" aria-labelledby="skills-title">
+	<SectionHeading number="02" title="Skills" id="skills-title" />
+	<div class="mt-8 divide-y divide-white/10">
+		{profile.skills.map(({ area, note, items }) => (
+			<div class="group grid gap-3 py-7 sm:grid-cols-[170px_minmax(0,1fr)] sm:gap-8">
+				<div>
+					<h3 class="text-base font-medium text-amber-400">{area}</h3>
+					<p class="mt-1 text-sm leading-6 text-neutral-400">{note}</p>
+				</div>
+				<ul class="flex flex-wrap items-baseline gap-x-6 gap-y-2 text-2xl font-medium tracking-[-0.03em] text-neutral-300 transition-colors group-hover:text-white sm:text-3xl">
+					{items.map((item) => <li>{item}</li>)}
+				</ul>
 			</div>
-		) : (
-			<p class="quiet-note">A considered toolkit, shared here soon.</p>
-		)}
+		))}
 	</div>
 </section>
