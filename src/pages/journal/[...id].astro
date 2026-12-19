@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import { getCollection, render } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import Navbar from '../../components/Navbar.astro';
+import Footer from '../../components/Footer.astro';
 import { profile } from '../../content/profile';
 import { formatDate, isoDate } from '../../utils/date';
 
@@ -28,7 +29,7 @@ const { Content } = await render(entry);
 			</article>
 			<a class="mt-14 inline-block font-mono text-sm text-neutral-400 transition hover:text-amber-400" href="/journal/"><span aria-hidden="true">←</span> All entries</a>
 		</main>
-		<footer class="border-t border-white/10 py-6 font-mono text-sm text-neutral-400">© {new Date().getFullYear()} {profile.name}</footer>
+		<Footer />
 	</div>
 </Layout>
 

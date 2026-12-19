@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Navbar from '../components/Navbar.astro';
+import Footer from '../components/Footer.astro';
 import Hero from '../components/Hero.astro';
 import GuitarPlayer from '../components/GuitarPlayer.astro';
 import Skills from '../components/Skills.astro';
@@ -44,9 +45,6 @@ import { profile } from '../content/profile';
 			<Contact />
 		</main>
 
-		<footer class="flex flex-col gap-2 border-t border-white/10 py-6 font-mono text-sm text-neutral-400 sm:flex-row sm:items-center sm:justify-between">
-			<p>© {new Date().getFullYear()} {profile.name}</p>
-			<p>Built with Astro <span class="text-amber-400">&amp;</span> a little distortion</p>
-		</footer>
+		<Footer />
 	</div>
 </Layout>

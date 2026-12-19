@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import Navbar from '../../components/Navbar.astro';
+import Footer from '../../components/Footer.astro';
 import { profile } from '../../content/profile';
 import { formatDate, isoDate } from '../../utils/date';
 
@@ -35,6 +36,6 @@ const entries = (await getCollection('journal')).sort((a, b) => b.data.date.valu
 				<p class="mt-12 border-t border-white/10 pt-7 text-sm text-neutral-400">Nothing here yet. The first entry is on its way.</p>
 			)}
 		</main>
-		<footer class="border-t border-white/10 py-6 font-mono text-sm text-neutral-400">© {new Date().getFullYear()} {profile.name}</footer>
+		<Footer />
 	</div>
 </Layout>
