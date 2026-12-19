@@ -4,8 +4,6 @@ import { icons } from '../content/icons';
 import { profile } from '../content/profile';
 import { topics } from '../content/topics';
 
-const handle = (url: string) => url.split('/').at(-1)?.replace('@', '') ?? url;
-
 const groups = [
 	{
 		area: 'Work',
@@ -22,15 +20,15 @@ const groups = [
 		topic: topics.play,
 		note: 'Follow along or say hello',
 		links: [
-			{ icon: icons.x, name: 'X', label: handle(profile.x), href: profile.x },
-			{ icon: icons.tiktok, name: 'TikTok', label: handle(profile.tiktok), href: profile.tiktok },
+			{ icon: icons.x, name: 'X', label: 'Daro', href: profile.x },
+			{ icon: icons.tiktok, name: 'TikTok', label: 'Daro on Acoustic', href: profile.tiktok },
 		],
 	},
 ];
 ---
 
 <section id="contact" class="scroll-mt-24 py-16 sm:py-20" aria-labelledby="contact-title">
-	<SectionHeading number="05" title="Contact" id="contact-title" />
+	<SectionHeading number="06" title="Contact" id="contact-title" />
 	<p class="mt-6 max-w-md text-base leading-7 text-muted">For work, reach me by email, LinkedIn, or GitHub. For everything else, find me on social media.</p>
 	<div class="mt-8 divide-y divide-line border-t border-line">
 		{groups.map(({ area, topic, note, links }) => (

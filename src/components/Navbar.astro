@@ -2,15 +2,12 @@
 import { profile } from '../content/profile';
 
 const isJournal = Astro.url.pathname.startsWith('/journal');
-const links = [
-	...['About', 'Skills', 'Experience', 'Projects', 'Contact'].map((label) => ({
-		label,
-		href: `/#${label.toLowerCase()}`,
-		section: label.toLowerCase(),
-		current: undefined,
-	})),
-	{ label: 'Journal', href: '/journal/', section: undefined, current: isJournal ? ('page' as const) : undefined },
-];
+const links = ['About', 'Skills', 'Experience', 'Projects', 'Journal', 'Contact'].map((label) => {
+	const section = label.toLowerCase();
+	// Inside the journal, its link leads to the full list instead of the home page section.
+	const inJournal = isJournal && section === 'journal';
+	return { label, href: inJournal ? '/journal/' : `/#${section}`, section, current: inJournal ? ('page' as const) : undefined };
+});
 const linkClass = 'transition hover:text-accent aria-[current]:text-accent';
 ---
 
