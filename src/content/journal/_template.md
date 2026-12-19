@@ -1,8 +1,7 @@
 ---
 title: Post title
+# If you don't know the day, write 2026-01. If you only know the year, write 2026.
 date: 2026-01-31
-# Optional. Shows only the year:
-# yearOnly: true
 description: One sentence shown in the journal list.
 # Optional. Put the picture next to this file:
 # image: ./photo.jpg

@@ -1,0 +1,13 @@
+services:
+  web:
+    build: .
+    init: true
+    ports:
+      - "127.0.0.1:4321:4321"
+    # Edits in these folders show up without a rebuild.
+    volumes:
+      - ./src:/app/src
+      - ./public:/app/public
+    environment:
+      # Docker Desktop on Windows doesn't pass file change events into the container.
+      CHOKIDAR_USEPOLLING: "true"

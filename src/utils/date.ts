@@ -1,5 +1,8 @@
-export const formatDate = (date: Date, yearOnly = false): string =>
-	date.toLocaleDateString('en-US', { year: 'numeric', timeZone: 'UTC', ...(!yearOnly && { month: 'short', day: 'numeric' }) });
-
-/** Machine-readable value for a <time> element. */
-export const isoDate = (date: Date, yearOnly = false): string => date.toISOString().slice(0, yearOnly ? 4 : 10);
+/** Formats "2026-01-31", "2026-01", or "2026", showing only the parts given. */
+export const formatDate = (date: string): string =>
+	new Date(date).toLocaleDateString('en-US', {
+		year: 'numeric',
+		timeZone: 'UTC',
+		...(date.length > 4 && { month: 'short' }),
+		...(date.length > 7 && { day: 'numeric' }),
+	});

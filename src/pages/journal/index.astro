@@ -5,9 +5,9 @@ import Layout from '../../layouts/Layout.astro';
 import Navbar from '../../components/Navbar.astro';
 import Footer from '../../components/Footer.astro';
 import { profile } from '../../content/profile';
-import { formatDate, isoDate } from '../../utils/date';
+import { formatDate } from '../../utils/date';
 
-const entries = (await getCollection('journal')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const entries = (await getCollection('journal')).sort((a, b) => b.data.date.localeCompare(a.data.date));
 ---
 
 <Layout title={`Journal — ${profile.name}`} description={`Stories, milestones, and lessons from ${profile.name}.`}>
@@ -25,7 +25,7 @@ const entries = (await getCollection('journal')).sort((a, b) => b.data.date.valu
 								{data.image && <Image class="mb-5 h-auto w-full rounded-lg" src={data.image} alt={data.imageAlt ?? ''} width={1200} />}
 								<div class="flex items-baseline justify-between gap-4">
 									<h2 class="text-xl font-medium text-fg transition group-hover:text-accent">{data.title}{data.url && <span aria-hidden="true"> ↗</span>}</h2>
-									<time class="shrink-0 font-mono text-sm text-muted" datetime={isoDate(data.date, data.yearOnly)}>{formatDate(data.date, data.yearOnly)}</time>
+									<time class="shrink-0 font-mono text-sm text-muted" datetime={data.date}>{formatDate(data.date)}</time>
 								</div>
 								{data.description && <p class="mt-2 text-sm leading-6 text-muted">{data.description}</p>}
 							</a>

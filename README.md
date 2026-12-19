@@ -28,6 +28,16 @@ npm run dev -- --background
 
 Astro serves the site locally at `http://localhost:4321`. Stop the background server with `npx astro dev stop`, check it with `npx astro dev status`, or view its output with `npx astro dev logs`.
 
+### With Docker
+
+With Docker running, you don't need Node.js installed:
+
+```sh
+docker compose up --build
+```
+
+The site opens at the same address, `http://localhost:4321`. Edits in `src/` and `public/` show up without a rebuild. After changing `package.json` or `astro.config.mjs`, run the command again. Stop it with `docker compose down`.
+
 ## Commands
 
 | Command | Description |
