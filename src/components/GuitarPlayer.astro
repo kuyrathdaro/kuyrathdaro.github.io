@@ -101,7 +101,9 @@ const dotY = (fret: number) => nutY + (fret - 0.5) * fretGap;
 	.play-button { position: relative; display: grid; flex: none; width: 52px; height: 52px; place-items: center; border: 1px solid var(--color-control); border-radius: 50%; cursor: pointer; transition: border-color 150ms; }
 	.play-button:hover { border-color: var(--color-play); }
 	.play-button svg { width: 18px; height: 18px; fill: var(--color-play); }
-	.guitar-player[aria-busy='true'] .play-button::after { position: absolute; inset: -1px; border: 2px solid transparent; border-top-color: var(--color-play); border-radius: 50%; content: ''; animation: spin 800ms linear infinite; }
+	.guitar-player[aria-busy='true'] .play-button { border-color: var(--color-control); }
+	.guitar-player[aria-busy='true'] .play-button svg { opacity: 0.35; }
+	.guitar-player[aria-busy='true'] .play-button::after { position: absolute; inset: -2px; border: 3px solid transparent; border-top-color: var(--color-play); border-radius: 50%; content: ''; animation: spin 800ms linear infinite; }
 	@keyframes spin { to { transform: rotate(1turn); } }
 	@keyframes vibrate { 0%, 100% { transform: none; } 15%, 55% { transform: translateX(-2px); } 35%, 75% { transform: translateX(2px); } }
 	@media (prefers-reduced-motion: reduce) { .string.is-plucking { animation: none; } }
@@ -130,6 +132,8 @@ const dotY = (fret: number) => nutY + (fret - 0.5) * fretGap;
 	};
 	const openStringMidi = [40, 45, 50, 55, 59, 64];
 	const strumGap = 0.038;
+	// A moment's notice, so the first string starts on time like the rest.
+	const strumLead = 0.03;
 	// One bar of eighth notes: the thumb alternates bass strings while the fingers roll G, B and high e.
 	const pickingPattern = ['bass', 3, 4, 5, 'alternate', 3, 4, 3] as const;
 	const eighthNote = 0.3;
@@ -158,21 +162,49 @@ const dotY = (fret: number) => nutY + (fret - 0.5) * fretGap;
 				// Keeps six ringing strings from distorting.
 				output = new DynamicsCompressorNode(context, { threshold: -12, ratio: 6, attack: 0.003, release: 0.2 });
 				output.connect(context.destination);
+				context.addEventListener('statechange', () => {
+					if (context?.state !== 'running') awake = undefined;
+				});
 			}
 			return { context, output };
 		};
+
+		// A new audio context says it is running before the speakers have started, which swallows the first string.
+		// Wait until its output is really moving.
+		let awake: Promise<void> | undefined;
+		const wake = () => {
+			const { context } = getAudio();
+			const resumed = context.resume();
+			awake ??= (async () => {
+				await resumed;
+				// The output clock flickers as it starts, so ask for 20 ms of real movement.
+				const moving = context.currentTime + 0.02;
+				const giveUp = performance.now() + 1500;
+				while ((context.getOutputTimestamp().contextTime ?? 0) < moving && performance.now() < giveUp) {
+					await new Promise((resolve) => window.setTimeout(resolve, 10));
+				}
+			})();
+			return awake;
+		};
+
+		// Start the speakers on the first press anywhere, so they are usually ready before a chord is chosen.
+		for (const type of ['pointerdown', 'pointerup', 'keydown']) {
+			document.addEventListener(type, () => void wake(), { once: true });
+		}
 
 		const loadChord = (shape: number[]) =>
 			Promise.all(shape.flatMap((fret, string) => (fret < 0 ? [] : [loadNote(openStringMidi[string] + fret)])));
 		const chordLoaded = (shape: number[]) =>
 			shape.every((fret, string) => fret < 0 || buffers.has(openStringMidi[string] + fret));
 
-		// Resumes audio and waits for the notes, showing a ring on the play button if that takes a moment.
+		// Waits for the speakers and the notes, showing a ring on the play button if that takes a moment.
 		let waiting = 0;
+		let soundOn = false;
 		const ready = async (loading: Promise<unknown>) => {
 			waiting += 1;
 			const timer = window.setTimeout(() => player.setAttribute('aria-busy', 'true'), 150);
-			await Promise.all([getAudio().context.resume(), loading]);
+			await Promise.all([wake(), loading]);
+			soundOn = true;
 			window.clearTimeout(timer);
 			waiting -= 1;
 			if (!waiting) player.removeAttribute('aria-busy');
@@ -200,12 +232,14 @@ const dotY = (fret: number) => nutY + (fret - 0.5) * fretGap;
 			source.start(start);
 			ringing[string] = gain;
 
+			// Move the string when its note is heard, not when it is sent to the speakers.
+			const heardIn = delay + (context.outputLatency || 0);
 			const line = diagrams[selected].querySelector(`[data-string="${string}"]`);
 			window.setTimeout(() => {
 				line?.classList.remove('is-plucking');
 				line?.getBoundingClientRect();
 				line?.classList.add('is-plucking');
-			}, delay * 1000);
+			}, heardIn * 1000);
 		};
 
 		for (const diagram of diagrams) {
@@ -219,7 +253,7 @@ const dotY = (fret: number) => nutY + (fret - 0.5) * fretGap;
 			});
 			// Once sound is on, sweeping the mouse across the strings strums them.
 			lane.addEventListener('pointerenter', (event) => {
-				if (event.pointerType === 'mouse' && event.buttons === 0 && context?.state === 'running') pluck(string);
+				if (event.pointerType === 'mouse' && event.buttons === 0 && soundOn) pluck(string);
 			});
 		}
 
@@ -241,7 +275,7 @@ const dotY = (fret: number) => nutY + (fret - 0.5) * fretGap;
 		const strum = () => {
 			frets
 				.flatMap((fret, string) => (fret < 0 ? [] : [string]))
-				.forEach((string, order) => pluck(string, order * strumGap));
+				.forEach((string, order) => pluck(string, strumLead + order * strumGap));
 		};
 
 		// Plays one note, then queues the next. After each bar it moves to the next chord.
