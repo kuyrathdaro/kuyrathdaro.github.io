@@ -164,7 +164,8 @@ const dotY = (fret: number) => nutY + (fret - 0.5) * fretGap;
 
 		const loadChord = (shape: number[]) =>
 			Promise.all(shape.flatMap((fret, string) => (fret < 0 ? [] : [loadNote(openStringMidi[string] + fret)])));
-		const loadAllChords = () => Promise.all(buttons.map((button) => loadChord(readNumbers(button.dataset.frets))));
+		const chordLoaded = (shape: number[]) =>
+			shape.every((fret, string) => fret < 0 || buffers.has(openStringMidi[string] + fret));
 
 		// Resumes audio and waits for the notes, showing a ring on the play button if that takes a moment.
 		let waiting = 0;
@@ -177,8 +178,13 @@ const dotY = (fret: number) => nutY + (fret - 0.5) * fretGap;
 			if (!waiting) player.removeAttribute('aria-busy');
 		};
 
-		// Fetch the recordings only once someone reaches for the guitar.
-		for (const type of ['pointerenter', 'focusin']) player.addEventListener(type, () => void loadAllChords(), { once: true });
+		// Fetch the recordings as the guitar nears the screen, one chord at a time so the first is ready soonest.
+		const preloader = new IntersectionObserver(async (entries) => {
+			if (!entries.some((entry) => entry.isIntersecting)) return;
+			preloader.disconnect();
+			for (const button of buttons) await loadChord(readNumbers(button.dataset.frets));
+		}, { rootMargin: '600px' });
+		preloader.observe(player);
 
 		const pluck = (string: number, delay = 0) => {
 			const buffer = buffers.get(openStringMidi[string] + frets[string]);
@@ -244,6 +250,10 @@ const dotY = (fret: number) => nutY + (fret - 0.5) * fretGap;
 			if (step === pickingPattern.length) {
 				step = 0;
 				showChord((selected + 1) % buttons.length);
+				if (!chordLoaded(frets)) {
+					void startBar();
+					return;
+				}
 			}
 			const [bass, alternate] = readNumbers(buttons[selected].dataset.bass);
 			const note = pickingPattern[step];
@@ -253,8 +263,13 @@ const dotY = (fret: number) => nutY + (fret - 0.5) * fretGap;
 			timer = window.setTimeout(pickNext, Math.max(0, (nextNote - context.currentTime - 0.05) * 1000));
 		};
 
-		const startBar = () => {
+		// Waits only for the current chord. A newer start replaces one that is still waiting.
+		let latestStart = 0;
+		const startBar = async () => {
 			window.clearTimeout(timer);
+			const start = ++latestStart;
+			await ready(loadChord(frets));
+			if (!playing || start !== latestStart) return;
 			step = 0;
 			nextNote = getAudio().context.currentTime + 0.05;
 			pickNext();
@@ -269,11 +284,9 @@ const dotY = (fret: number) => nutY + (fret - 0.5) * fretGap;
 			player.querySelector('[data-play-icon]')!.setAttribute('d', playing ? icons.stop : icons.play);
 		};
 
-		playButton.addEventListener('click', async () => {
+		playButton.addEventListener('click', () => {
 			setPlaying(!playing);
-			if (!playing) return;
-			await ready(loadAllChords());
-			if (playing) startBar();
+			if (playing) void startBar();
 		});
 
 		// Browsers slow timers in background tabs, which would break the rhythm.
@@ -284,10 +297,12 @@ const dotY = (fret: number) => nutY + (fret - 0.5) * fretGap;
 		for (const [index, button] of buttons.entries()) {
 			button.addEventListener('click', async () => {
 				showChord(index);
+				if (playing) {
+					void startBar();
+					return;
+				}
 				await ready(loadChord(frets));
-				if (selected !== index) return;
-				if (playing) startBar();
-				else strum();
+				if (selected === index && !playing) strum();
 			});
 		}
 	}

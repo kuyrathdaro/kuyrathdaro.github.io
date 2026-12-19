@@ -7,7 +7,7 @@ A minimalist personal portfolio for a software engineer, self-taught ethical hac
 - Responsive home page with anchor navigation, plus a journal for posts and photos.
 - Dark theme with a violet accent, and one color each for build, break, and play.
 - Interactive guitar chord diagrams for C, G, Am, Em, and F, with finger numbers, strumming, and fingerpicking playback.
-- Real acoustic guitar recordings, one per note, loaded only when a visitor uses the player.
+- Real acoustic guitar recordings, one per note, loaded chord by chord as the player nears the screen.
 - Skills, experience, and contact information kept easy to customize.
 - Static output suitable for GitHub Pages deployment.
 
