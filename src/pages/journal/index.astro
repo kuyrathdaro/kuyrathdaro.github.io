@@ -7,7 +7,9 @@ import Footer from '../../components/Footer.astro';
 import { profile } from '../../content/profile';
 import { formatDate } from '../../utils/date';
 
-const entries = (await getCollection('journal')).sort((a, b) => b.data.date.localeCompare(a.data.date));
+// Newest first. An entry with only a year goes above the others from that year.
+const sortKey = (date: string) => date.padEnd(10, '9');
+const entries = (await getCollection('journal')).sort((a, b) => sortKey(b.data.date).localeCompare(sortKey(a.data.date)));
 ---
 
 <Layout title={`Journal — ${profile.name}`} description={`Stories, milestones, and lessons from ${profile.name}.`}>
