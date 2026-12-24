@@ -1,305 +1,145 @@
-## Development
-
-When starting the dev server, use background mode:
-
-```
-astro dev --background
-```
-
-Manage the background server with `astro dev stop`, `astro dev status`, and `astro dev logs`.
-
-## Documentation
-
-Full documentation: https://docs.astro.build
-
-Consult these guides before working on related tasks:
-
-- [Adding pages, dynamic routes, or middleware](https://docs.astro.build/en/guides/routing/)
-- [Working with Astro components](https://docs.astro.build/en/basics/astro-components/)
-- [Using React, Vue, Svelte, or other framework components](https://docs.astro.build/en/guides/framework-components/)
-- [Adding or managing content](https://docs.astro.build/en/guides/content-collections/)
-- [Adding styles or using Tailwind](https://docs.astro.build/en/guides/styling/)
-- [Supporting multiple languages](https://docs.astro.build/en/guides/internationalization/)
-
-
 # AGENTS.md
 
-## Project: Minimalist Software Engineer Portfolio
+Instructions for AI agents working on this repository. This file is the single source: `CLAUDE.md` and `GEMINI.md` only point here, so edit this file and not those.
 
-### 1. Objective
+## Project
 
-Build a premium, minimalist personal portfolio website for a Software Engineer using Astro.
+The personal website of Rathdaro Kuy (Daro): software engineer, self-taught ethical hacker, and guitar player. It is a static Astro site with a one-page portfolio and a journal, live at https://kuyrathdaro.github.io.
 
-The website should feel polished, editorial, modern, and professional.
+The site should feel polished, editorial, and intentional, not like a generic portfolio template.
 
-The design should take inspiration from award-winning portfolio websites, particularly minimalist typography-driven designs.
+**Design principle: less interface, better execution.**
 
-**Important:** This is Version 1. Prioritize simplicity. Interactive experiences and advanced animations will be introduced in future versions.
+## Commands
 
-### 2. Technology Stack
+Requires Node.js 22.23.4 or newer.
 
-- Astro
-- TypeScript
-- Vanilla CSS
-- Lucide icons (only when necessary)
-- GitHub Pages for hosting
-- GitHub Actions for deployment
+| Command | Purpose |
+| --- | --- |
+| `npx astro dev --background` | Start the dev server at http://localhost:4321. Always use background mode. |
+| `npx astro dev status` / `logs` / `stop` | Manage the background server |
+| `npm run build` | Build the site into `dist/` |
+| `npm run preview` | Preview the production build |
 
-Avoid unnecessary dependencies.
+There is no test suite or linter. Run `npm run build` after every change; it also validates journal frontmatter.
 
-Do not introduce React unless explicitly requested.
+Docker (`docker compose up --build`) is an alternative for local development only. It is not used for deployment.
 
-Do not use Tailwind CSS unless explicitly requested.
+## Technology
 
-### 3. Design Direction
+- Astro with static output, and strict TypeScript
+- Tailwind CSS 4 through its Vite plugin. There is no Tailwind config file; design tokens are in the `@theme` block of `src/styles/global.css`.
+- Geist and Geist Mono, self-hosted through Fontsource
+- Small vanilla scripts inside Astro components, and the Web Audio API for the guitar player
 
-Design philosophy:
-- Minimalist
-- Editorial
-- Typography-driven
-- Clean composition
-- Generous whitespace
-- Subtle visual details
-- Mobile-first and responsive
+Do not add React, another UI framework, an animation library, or any other dependency unless the owner asks for it.
 
-Visual inspiration:
-- Awwwards-quality personal portfolios
-- Swiss typography
-- Editorial website layouts
-- Minimalist developer portfolios
-
-#### Color palette
-
-Use a restrained color palette:
-
-- Background: `#F7F6F2`
-- Primary text: `#171717`
-- Secondary text: `#777777`
-- Borders: `#E5E3DE`
-- Accent: `#8A8A80`
-
-Avoid excessive colors, gradients, glassmorphism, and glowing effects.
-
-#### Typography
-
-Preferred fonts:
-- Geist
-- Inter
-- System UI
-
-Typography should establish visual hierarchy through size, weight, spacing, and alignment.
-
-Use large headlines and restrained body text.
-
-### 4. Website Structure
-
-Build a single-page portfolio.
-
-Navigation should contain only:
-
-- About
-- Contact
-
-All sections must be accessible through anchor links.
-
-#### Section 1: Hero
-
-Display:
-
-- Personal name
-- Professional title: Software Engineer
-- Short introduction
-- Location (optional)
-- GitHub link
-- LinkedIn link
-
-Example headline:
-
-"Building software with purpose."
-
-Example description:
-
-"I build reliable applications, backend systems, and digital solutions that solve real-world problems."
-
-Keep the hero visually dominant.
-
-#### Section 2: About
-
-Provide a short professional introduction.
-
-Focus on:
-- Software engineering
-- Problem-solving
-- System design
-- Continuous learning
-- Building reliable applications
-
-Keep the content concise.
-
-#### Section 3: Technical Skills
-
-Organize skills into categories:
-
-- Backend
-- Frontend
-- Database
-- Tools & Infrastructure
-
-Use simple text-based lists instead of colorful skill badges.
-
-Only display technologies confirmed by the owner.
-
-#### Section 4: Selected Work
-
-Do not expose confidential company projects, source code, internal systems, or proprietary information.
-
-Display a minimal placeholder:
-
-"Currently working on things that aren't ready to share publicly."
-
-Use a subtle "Coming Soon" label.
-
-Do not fabricate projects or achievements.
-
-#### Section 5: Experience
-
-Display professional experience in a simple editorial layout.
-
-Include:
-- Job title
-- Company name (only if approved)
-- Employment period
-- Short description of responsibilities
-
-Do not reveal confidential company information.
-
-#### Section 6: Contact
-
-Display:
-- Email
-- GitHub
-- LinkedIn
-
-Keep the contact section simple.
-
-#### Footer
-
-Include:
-- Copyright
-- Personal name
-- "Built with Astro"
-
-### 5. Component Architecture
-
-Use reusable Astro components.
-
-Suggested structure:
+## Structure
 
 ```text
 src/
-├── components/
-│   ├── Navbar.astro
-│   ├── Hero.astro
-│   ├── About.astro
-│   ├── Skills.astro
-│   ├── Projects.astro
-│   ├── Experience.astro
-│   ├── Contact.astro
-│   └── Footer.astro
-├── layouts/
-│   └── Layout.astro
+├── assets/               Images processed by Astro
+├── components/           Page sections and shared components
+├── content/
+│   ├── profile.ts        Personal details, experience, and skills
+│   ├── topics.ts         Tailwind classes for each topic color
+│   ├── icons.ts          SVG paths for contact icons
+│   └── journal/          One Markdown file per journal entry
+├── content.config.ts     Journal schema
+├── layouts/Layout.astro  HTML shell and metadata
 ├── pages/
-│   └── index.astro
-├── styles/
-│   └── global.css
-└── content/
-    └── profile.ts
+│   ├── index.astro       Home page
+│   └── journal/          Journal list and entry pages
+├── styles/global.css     Design tokens and base styles
+└── utils/date.ts         Date formatting
+public/audio/guitar/      Guitar recordings
 ```
 
-Keep personal information in a centralized configuration file where practical.
+The About and Projects sections are written directly in `src/pages/index.astro`, not in their own components.
 
-### 6. UI / UX Requirements
+## Pages
 
-- Responsive on mobile, tablet, and desktop.
-- Consistent spacing system.
-- Clear typography hierarchy.
-- Accessible color contrast.
-- Semantic HTML.
-- Smooth anchor navigation.
-- Subtle hover transitions.
-- No unnecessary loading screens.
-- No excessive animations.
-- No unnecessary navigation tabs.
-- No horizontal scrolling on mobile.
+The home page shows these sections in order: Hero, About (01), Skills (02), Experience (03), Projects (04), Journal (05), Contact (06). When adding, removing, or reordering sections, keep the section numbers and the links in `Navbar.astro` in step.
 
-The design must feel intentional, not like a generic portfolio template.
+- The navbar links to every section except the hero. It highlights the current section, and collapses into a menu on small screens.
+- About includes the interactive guitar chord player.
+- Projects is a "Coming Soon" placeholder. Keep it until the owner provides real projects.
+- `/journal/` lists all entries, newest first. Entries with a `url` open on the external site and get no page of their own.
 
-### 7. Performance
+## Content rules
 
-- Use Astro static generation.
-- Minimize JavaScript.
-- Avoid large animation libraries.
-- Optimize images.
-- Use appropriate font loading.
-- Avoid unnecessary external dependencies.
+- Never invent projects, achievements, skills, employers, or experience. Only publish what the owner has confirmed.
+- Never expose confidential company projects, source code, internal systems, or proprietary information.
+- Name a company only with the owner's approval. Those already in `profile.ts` are published.
+- Keep personal information in `src/content/profile.ts`, not hardcoded in components.
+- Write in a plain, concise, first-person voice.
 
-### 8. SEO
+### Adding a journal entry
 
-Include:
-- Page title
-- Meta description
-- Open Graph metadata
-- Favicon
-- Semantic heading structure
+1. Copy `src/content/journal/_template.md` to a new file in the same folder. The file name becomes the URL.
+2. Set `title` and `date`. Use `2026-01-31`, `2026-01`, or `2026`, depending on how much of the date is known. Do not guess the missing parts.
+3. Optionally set `description`, `image` with `imageAlt`, or `url` for a post published elsewhere. Put images beside the Markdown file.
 
-### 9. GitHub Pages Deployment
+Files starting with `_` are not published.
 
-Configure Astro for GitHub Pages.
+## Design
 
-Support:
-- Custom domain (optional).
-- GitHub repository deployment.
-- Correct base path.
-- GitHub Actions deployment workflow.
+- Dark theme only, driven by typography, with generous whitespace and a narrow text column (`max-w-2xl`).
+- Use the tokens in `global.css` through Tailwind classes such as `bg-page`, `text-muted`, and `border-line`. Do not hardcode colors in components.
+- Set hierarchy with size, weight, and spacing. Use Geist Mono for small details such as dates and section numbers.
+- Avoid gradients, glassmorphism, glows, and extra colors.
 
-Do not hardcode deployment paths throughout the application.
+| Token | Value | Use |
+| --- | --- | --- |
+| `page` | `#121212` | Background |
+| `surface` | `#1b1b1b` | Raised panels |
+| `fg` | `#ededed` | Headings and main text |
+| `soft` | `#d4d4d4` | Softer text |
+| `muted` | `#a1a1a1` | Secondary text |
+| `line` | `#2c2c2c` | Borders and dividers |
+| `control` | `#454545` | Control borders |
+| `accent` | `#b79bff` | Main accent: hovers, labels, section numbers |
+| `build` | `#ff5f57` | Software engineering |
+| `break` | `#00e5ff` | Security |
+| `play` | `#ff9100` | Guitar |
 
-### 10. Code Quality
+Use the three topic colors only for their own topic. Tailwind cannot find class names assembled at runtime, so take them from `topics.ts` or write them out in full.
 
-- Use TypeScript where appropriate.
-- Keep components small and maintainable.
-- Avoid duplicated CSS.
-- Use CSS variables for design tokens.
-- Follow Astro conventions.
-- Keep code readable.
-- Do not introduce unnecessary abstractions.
+## Code
 
-### 11. Future Development
+- Prefer Tailwind utilities. Use a component `<style>` block for what utilities express poorly, such as keyframes, complex layout, or rendered Markdown.
+- Keep components small and readable. Avoid duplication and unnecessary abstractions.
+- Ship as little JavaScript as possible. Use Astro's `Image` component for images in `src/`.
 
-Do not implement these features in Version 1:
+## Quality bar
 
-- 3D experiences
-- Custom cursor
+- Works on mobile, tablet, and desktop, with no horizontal scrolling.
+- Semantic HTML, a logical heading order, readable contrast, visible keyboard focus, and useful labels and alt text.
+- Animation stays subtle and respects `prefers-reduced-motion`.
+- Every page has a title, meta description, and Open Graph metadata through `Layout.astro`.
+
+## Out of scope
+
+Do not add these unless the owner asks:
+
+- 3D experiences or WebGL
+- Custom cursors
 - Complex scroll animations
-- WebGL
-- Interactive project showcases
 - Theme switching
-- Heavy animation libraries
+- Interactive project showcases
+- Loading screens
 
-Keep the architecture flexible enough to introduce these features in Version 2.
+## Deployment
 
-### 12. Final Acceptance Criteria
+Every push to `main` deploys to GitHub Pages through `.github/workflows/deploy.yml`, so treat a push to `main` as publishing. The site is served from the domain root, with its URL set in `astro.config.mjs`. Links assume that root; moving to a subpath would mean setting Astro's `base` and updating them.
 
-The project is complete when:
+## Astro documentation
 
-1. The portfolio looks polished and professional.
-2. All sections work on one page.
-3. Navigation works correctly.
-4. Mobile responsiveness is excellent.
-5. No confidential company information is exposed.
-6. Projects display a Coming Soon placeholder.
-7. The website builds successfully.
-8. GitHub Pages deployment is configured.
-9. Performance remains lightweight.
+Full documentation: https://docs.astro.build
 
-**Final design principle: Less interface, better execution.**
+Consult the relevant guide before working on:
+
+- [Pages, dynamic routes, or middleware](https://docs.astro.build/en/guides/routing/)
+- [Astro components](https://docs.astro.build/en/basics/astro-components/)
+- [Content collections](https://docs.astro.build/en/guides/content-collections/)
+- [Styling and Tailwind](https://docs.astro.build/en/guides/styling/)
