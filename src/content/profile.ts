@@ -1,3 +1,5 @@
+import diabetesPrediction from '../assets/projects/diabetes-prediction.jpg';
+
 export const profile = {
 	name: 'Rathdaro Kuy',
 	shortName: 'Daro',
@@ -54,6 +56,17 @@ export const profile = {
 			stack: ['PHP', 'PostgreSQL', 'OWASP'],
 			topic: 'build',
 			current: false,
+		},
+	],
+	projects: [
+		{
+			title: 'Diabetes Prediction',
+			text: 'A full-stack web app that estimates diabetes risk from lab results, or from nine questions with no blood test. It shows what raised or lowered each estimate.',
+			stack: ['Nuxt', 'TypeScript', 'FastAPI', 'Python', 'scikit-learn', 'PostgreSQL', 'Docker'],
+			url: 'https://github.com/kuyrathdaro/diabetes-prediction',
+			image: diabetesPrediction,
+			imageAlt: 'Screenshot of the Diabetes Prediction app: the risk form on the left and a 72% estimate with what moved it on the right',
+			topic: 'build',
 		},
 	],
 	skills: [

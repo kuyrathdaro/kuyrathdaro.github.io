@@ -41,7 +41,7 @@ src/
 ├── assets/               Images processed by Astro
 ├── components/           Page sections and shared components
 ├── content/
-│   ├── profile.ts        Personal details, experience, and skills
+│   ├── profile.ts        Personal details, experience, projects, and skills
 │   ├── topics.ts         Tailwind classes for each topic color
 │   ├── icons.ts          SVG paths for contact icons
 │   └── journal/          One Markdown file per journal entry
@@ -55,7 +55,7 @@ src/
 public/audio/guitar/      Guitar recordings
 ```
 
-The About and Projects sections are written directly in `src/pages/index.astro`, not in their own components.
+The About section is written directly in `src/pages/index.astro`, not in its own component.
 
 ## Pages
 
@@ -63,7 +63,7 @@ The home page shows these sections in order: Hero, About (01), Skills (02), Expe
 
 - The navbar links to every section except the hero. It highlights the current section, and collapses into a menu on small screens.
 - About includes the interactive guitar chord player.
-- Projects is a "Coming Soon" placeholder. Keep it until the owner provides real projects.
+- Projects lists the entries under `projects` in `profile.ts`. Add only real projects the owner has provided. Each entry has a screenshot of the real project in `src/assets/projects/` with alt text; the screenshot and title link to the project.
 - `/journal/` lists all entries, newest first. Entries with a `url` open on the external site and get no page of their own.
 
 ## Content rules
