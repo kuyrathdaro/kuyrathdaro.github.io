@@ -9,9 +9,9 @@ import { topics } from '../content/topics';
 	<SectionHeading number="04" title="Projects" id="projects-title" />
 	<ul class="-mx-1.5 mt-12.5 flex snap-x scroll-px-1.5 gap-5 overflow-x-auto px-1.5 pt-1.5 pb-5 [scrollbar-color:var(--color-control)_transparent] [scrollbar-width:thin]">
 		{profile.projects.map(({ title, text, stack, url, image, imageAlt, topic }) => (
-			<li class="w-[85%] shrink-0 snap-start only:w-full">
+			<li class="w-[85%] shrink-0 snap-start only:w-full sm:w-96 sm:only:w-96">
 				<a class="group block rounded-lg" href={url}>
-					<Image class="h-auto w-full rounded-lg border border-line transition group-hover:border-control" src={image} alt={imageAlt} width={672} widths={[672, 1280]} sizes="(min-width: 672px) 608px, 100vw" />
+					<Image class="h-auto w-full rounded-lg border border-line transition group-hover:border-control" src={image} alt={imageAlt} width={768} widths={[384, 768, 1280]} sizes="(min-width: 640px) 384px, 100vw" />
 					<h3 class:list={['mt-5 inline-flex min-h-11 items-center gap-2 text-xl font-medium tracking-[-0.02em] text-fg transition', topics[topic].groupHover]}>{title} <span class:list={['transition group-hover:translate-x-1', topics[topic].text]} aria-hidden="true">→</span></h3>
 				</a>
 				<p class="mt-1 max-w-lg text-base leading-7 text-muted">{text}</p>
