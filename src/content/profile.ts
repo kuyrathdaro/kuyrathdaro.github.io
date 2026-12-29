@@ -56,6 +56,15 @@ export const profile = {
 			current: false,
 		},
 	],
+	projects: [
+		{
+			title: 'Diabetes Prediction',
+			text: 'A full-stack web app that estimates diabetes risk from lab results, or from nine questions with no blood test. It shows what raised or lowered each estimate.',
+			stack: ['Nuxt', 'TypeScript', 'FastAPI', 'Python', 'scikit-learn', 'PostgreSQL', 'Docker'],
+			url: 'https://github.com/kuyrathdaro/diabetes-prediction',
+			topic: 'build',
+		},
+	],
 	skills: [
 		{ area: 'Backend', topic: 'build', note: 'APIs and services', items: ['Node.js', 'NestJS', 'Express', 'Laravel'] },
 		{ area: 'Frontend', topic: 'build', note: 'Web applications', items: ['Angular', 'Astro', 'Tailwind CSS'] },

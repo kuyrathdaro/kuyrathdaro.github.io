@@ -1,0 +1,20 @@
+---
+import SectionHeading from './SectionHeading.astro';
+import { profile } from '../content/profile';
+import { topics } from '../content/topics';
+---
+
+<section id="projects" class="scroll-mt-24 border-b border-line py-16 sm:py-20" aria-labelledby="projects-title">
+	<SectionHeading number="04" title="Projects" id="projects-title" />
+	<ul class="mt-7 divide-y divide-line">
+		{profile.projects.map(({ title, text, stack, url, topic }) => (
+			<li class="py-7">
+				<h3 class="text-xl font-medium tracking-[-0.02em]">
+					<a class:list={['group inline-flex min-h-11 items-center gap-2 text-fg transition', topics[topic].hover]} href={url}>{title} <span class:list={['transition group-hover:translate-x-1', topics[topic].text]} aria-hidden="true">→</span></a>
+				</h3>
+				<p class="mt-1 max-w-lg text-base leading-7 text-muted">{text}</p>
+				<p class="mt-3 text-sm text-muted">{stack.join(' · ')}</p>
+			</li>
+		))}
+	</ul>
+</section>
