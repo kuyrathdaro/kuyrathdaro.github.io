@@ -63,7 +63,7 @@ The home page shows these sections in order: Hero, About (01), Skills (02), Expe
 
 - The navbar links to every section except the hero. It highlights the current section, and collapses into a menu on small screens.
 - About includes the interactive guitar chord player.
-- Projects lists the entries under `projects` in `profile.ts`. Add only real projects the owner has provided.
+- Projects lists the entries under `projects` in `profile.ts`. Add only real projects the owner has provided. Each entry has a screenshot of the real project in `src/assets/projects/` with alt text; the screenshot and title link to the project.
 - `/journal/` lists all entries, newest first. Entries with a `url` open on the external site and get no page of their own.
 
 ## Content rules
