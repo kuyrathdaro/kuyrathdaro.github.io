@@ -61,11 +61,11 @@ export const profile = {
 	projects: [
 		{
 			title: 'Diabetes Prediction',
-			text: 'A full-stack web app that estimates diabetes risk from lab results, or from nine questions with no blood test. It shows what raised or lowered each estimate.',
+			text: 'A full-stack web app that estimates diabetes risk from lab results, from ten questions with no blood test, or for the next 10 years. It shows what\'s behind each estimate.',
 			stack: ['Nuxt', 'TypeScript', 'FastAPI', 'Python', 'scikit-learn', 'PostgreSQL', 'Docker'],
 			url: 'https://github.com/kuyrathdaro/diabetes-prediction',
 			image: diabetesPrediction,
-			imageAlt: 'Screenshot of the Diabetes Prediction app: the risk form on the left and a 72% estimate with what moved it on the right',
+			imageAlt: 'Screenshot of the Diabetes Prediction app: three ways to estimate, the risk form on the left, and a 72% estimate with what moved it on the right',
 			topic: 'build',
 		},
 	],
