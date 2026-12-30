@@ -65,7 +65,7 @@ export const profile = {
 			stack: ['Nuxt', 'TypeScript', 'FastAPI', 'Python', 'scikit-learn', 'PostgreSQL', 'Docker'],
 			url: 'https://github.com/kuyrathdaro/diabetes-prediction',
 			image: diabetesPrediction,
-			imageAlt: 'Screenshot of the Diabetes Prediction app: three ways to estimate, the risk form on the left, and a 72% estimate with what moved it on the right',
+			imageAlt: 'Screenshot of the Diabetes Prediction app: three ways to estimate, a guide to whom the chosen one suits, and the form beside a 72% estimate',
 			topic: 'build',
 		},
 	],
