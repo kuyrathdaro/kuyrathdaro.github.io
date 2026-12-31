@@ -1,4 +1,43 @@
+import type { ImageMetadata } from 'astro';
 import diabetesPrediction from '../assets/projects/diabetes-prediction.jpg';
+import diabetesPredictionDemo from '../assets/projects/diabetes-prediction.mp4';
+import rockVsMine from '../assets/projects/rock-vs-mine.jpg';
+import rockVsMineDemo from '../assets/projects/rock-vs-mine.mp4';
+
+interface Project {
+	title: string;
+	text: string;
+	stack: string[];
+	url: string;
+	image: ImageMetadata;
+	imageAlt: string;
+	/** A short silent demo that plays over the image. */
+	video?: string;
+	topic: 'build' | 'break' | 'play';
+}
+
+const projects: Project[] = [
+	{
+		title: 'Diabetes Prediction',
+		text: 'A full-stack web app that estimates diabetes risk from lab results, from ten questions with no blood test, or for the next 10 years. It shows what\'s behind each estimate.',
+		stack: ['Nuxt', 'TypeScript', 'FastAPI', 'Python', 'scikit-learn', 'PostgreSQL', 'Docker'],
+		url: 'https://github.com/kuyrathdaro/diabetes-prediction',
+		image: diabetesPrediction,
+		imageAlt: 'Screenshot of the Diabetes Prediction app: three ways to estimate, a guide to whom the chosen one suits, and the form beside a 72% estimate',
+		video: diabetesPredictionDemo,
+		topic: 'build',
+	},
+	{
+		title: 'Rock vs Mine',
+		text: 'A web app that predicts whether a sonar reading comes from a rock or a mine. It says how sure the model is, and an animated ocean reacts to each result.',
+		stack: ['React', 'TypeScript', 'FastAPI', 'Python', 'scikit-learn', 'Docker'],
+		url: 'https://github.com/kuyrathdaro/rock-vs-mine',
+		image: rockVsMine,
+		imageAlt: 'Screenshot of the Rock vs Mine app: a sonar reading as a bar chart, and the result, a mine with 93% confidence, over an underwater scene',
+		video: rockVsMineDemo,
+		topic: 'build',
+	},
+];
 
 export const profile = {
 	name: 'Rathdaro Kuy',
@@ -58,17 +97,7 @@ export const profile = {
 			current: false,
 		},
 	],
-	projects: [
-		{
-			title: 'Diabetes Prediction',
-			text: 'A full-stack web app that estimates diabetes risk from lab results, from ten questions with no blood test, or for the next 10 years. It shows what\'s behind each estimate.',
-			stack: ['Nuxt', 'TypeScript', 'FastAPI', 'Python', 'scikit-learn', 'PostgreSQL', 'Docker'],
-			url: 'https://github.com/kuyrathdaro/diabetes-prediction',
-			image: diabetesPrediction,
-			imageAlt: 'Screenshot of the Diabetes Prediction app: three ways to estimate, a guide to whom the chosen one suits, and the form beside a 72% estimate',
-			topic: 'build',
-		},
-	],
+	projects,
 	skills: [
 		{ area: 'Backend', topic: 'build', note: 'APIs and services', items: ['Node.js', 'NestJS', 'Express', 'Laravel'] },
 		{ area: 'Frontend', topic: 'build', note: 'Web applications', items: ['Angular', 'Astro', 'Tailwind CSS'] },
