@@ -8,15 +8,58 @@ import { topics } from '../content/topics';
 <section id="projects" class="scroll-mt-24 border-b border-line py-16 sm:py-20" aria-labelledby="projects-title">
 	<SectionHeading number="04" title="Projects" id="projects-title" />
 	<ul class="-mx-1.5 mt-12.5 flex snap-x scroll-px-1.5 gap-5 overflow-x-auto px-1.5 pt-1.5 pb-5 [scrollbar-color:var(--color-control)_transparent] [scrollbar-width:thin]">
-		{profile.projects.map(({ title, text, stack, url, image, imageAlt, topic }) => (
-			<li class="w-[85%] shrink-0 snap-start only:w-full sm:w-md sm:only:w-md">
+		{profile.projects.map(({ title, text, stack, url, image, imageAlt, video, topic }) => (
+			<li class="relative w-[85%] shrink-0 snap-start only:w-full sm:w-md sm:only:w-md" data-project>
 				<a class="group block rounded-lg" href={url}>
-					<Image class="h-auto w-full rounded-lg border border-line transition group-hover:border-control" src={image} alt={imageAlt} width={896} widths={[448, 896, 1280]} sizes="(min-width: 640px) 448px, 100vw" />
+					<div class="relative aspect-8/5 overflow-hidden rounded-lg border border-line transition group-hover:border-control">
+						<Image class="size-full object-cover" src={image} alt={imageAlt} width={896} widths={[448, 896, 1280]} sizes="(min-width: 640px) 448px, 100vw" />
+						{video && <video class="invisible absolute inset-0 size-full object-cover data-started:visible" src={video} muted loop playsinline preload="none" aria-hidden="true" />}
+					</div>
 					<h3 class:list={['mt-5 inline-flex min-h-11 items-center gap-2 text-xl font-medium tracking-[-0.02em] text-fg transition', topics[topic].groupHover]}>{title} <span class:list={['transition group-hover:translate-x-1', topics[topic].text]} aria-hidden="true">→</span></h3>
 				</a>
+				{video && (
+					<div class="pointer-events-none absolute inset-x-0 top-0 flex aspect-8/5 items-end justify-end p-2">
+						<button class="pointer-events-auto grid size-11 cursor-pointer place-items-center rounded-full border border-control bg-page text-fg transition hover:text-accent" type="button" aria-label={`Play the ${title} demo`} data-title={title} hidden>
+							<svg class="size-4 fill-current" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" /></svg>
+						</button>
+					</div>
+				)}
 				<p class="mt-1 max-w-lg text-base leading-7 text-muted">{text}</p>
 				<p class="mt-3 text-sm text-muted">{stack.join(' · ')}</p>
 			</li>
 		))}
 	</ul>
 </section>
+
+<script>
+	const icons = { play: 'M4 2.5v11l9-5.5z', pause: 'M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z' };
+
+	for (const project of document.querySelectorAll('[data-project]')) {
+		const video = project.querySelector('video');
+		const button = project.querySelector('button');
+		if (!video || !button) continue;
+
+		// Demos play while they are on screen, unless the visitor paused them or prefers less motion.
+		let wanted = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+		// The browser may refuse to play, such as in low power mode. The still image and the button remain.
+		const play = () => video.play().catch(() => {});
+		const showState = () => {
+			button.setAttribute('aria-label', `${video.paused ? 'Play' : 'Pause'} the ${button.dataset.title} demo`);
+			button.querySelector('path')!.setAttribute('d', video.paused ? icons.play : icons.pause);
+		};
+		video.addEventListener('playing', () => video.toggleAttribute('data-started', true));
+		video.addEventListener('play', showState);
+		video.addEventListener('pause', showState);
+		button.addEventListener('click', () => {
+			wanted = video.paused;
+			if (wanted) void play();
+			else video.pause();
+		});
+		button.hidden = false;
+
+		new IntersectionObserver(([entry]) => {
+			if (!entry.isIntersecting) video.pause();
+			else if (wanted) void play();
+		}, { threshold: 0.5 }).observe(video);
+	}
+</script>
