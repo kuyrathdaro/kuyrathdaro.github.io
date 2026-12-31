@@ -1,13 +1,26 @@
 ---
 import { Image } from 'astro:assets';
-import avatar from '../assets/avatar.jpg';
+import avatarDark from '../assets/avatar-dark.jpg';
+import avatarLight from '../assets/avatar-light.jpg';
 import { profile } from '../content/profile';
+
+// Both load right away, so switching themes is instant.
+const portrait = {
+	alt: `Portrait of ${profile.name}`,
+	width: 460,
+	height: 460,
+	widths: [460, 920],
+	sizes: '(min-width: 768px) 440px, 375px',
+	loading: 'eager',
+	fetchpriority: 'high',
+} as const;
 ---
 
 <section id="home" class="border-b border-line pb-16 pt-8 sm:pb-20 sm:pt-12" aria-labelledby="home-title">
 	<div class="stage">
 		<div class="portrait">
-			<Image src={avatar} alt={`Portrait of ${profile.name}`} width={460} height={460} loading="eager" fetchpriority="high" />
+			<Image class="light:hidden" src={avatarDark} {...portrait} />
+			<Image class="hidden light:block" src={avatarLight} {...portrait} />
 		</div>
 		<h1 id="home-title">{profile.shortName}<i aria-hidden="true"></i></h1>
 	</div>

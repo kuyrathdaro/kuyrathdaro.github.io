@@ -1,0 +1,10 @@
+---
+// The script in Layout.astro handles the click. Each label and icon shows only in the theme it belongs to.
+---
+
+<button class="-mr-3 grid size-11 cursor-pointer place-items-center transition hover:text-accent" type="button" data-theme-toggle>
+	<span class="sr-only light:hidden">Switch to light theme</span>
+	<span class="sr-only hidden light:block">Switch to dark theme</span>
+	<svg class="size-5 fill-none stroke-current stroke-2 light:hidden" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" /></svg>
+	<svg class="hidden size-5 fill-none stroke-current stroke-2 light:block" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z" /></svg>
+</button>

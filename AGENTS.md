@@ -84,24 +84,27 @@ Files starting with `_` are not published.
 
 ## Design
 
-- Dark theme only, driven by typography, with generous whitespace and a narrow text column (`max-w-2xl`).
+- Dark and light themes, driven by typography, with generous whitespace and a narrow text column (`max-w-2xl`).
 - Use the tokens in `global.css` through Tailwind classes such as `bg-page`, `text-muted`, and `border-line`. Do not hardcode colors in components.
 - Set hierarchy with size, weight, and spacing. Use Geist Mono for small details such as dates and section numbers.
 - Avoid gradients, glassmorphism, glows, and extra colors.
+- The theme follows the visitor's device until they use the switch in the navbar, which is remembered. The script in `Layout.astro` sets `data-theme`; the `light:` variant targets the light theme. Check every visual change in both themes.
+- The hero has one portrait per theme: `avatar-dark.jpg` and `avatar-light.jpg` in `src/assets/`.
 
-| Token | Value | Use |
-| --- | --- | --- |
-| `page` | `#121212` | Background |
-| `surface` | `#1b1b1b` | Raised panels |
-| `fg` | `#ededed` | Headings and main text |
-| `soft` | `#d4d4d4` | Softer text |
-| `muted` | `#a1a1a1` | Secondary text |
-| `line` | `#2c2c2c` | Borders and dividers |
-| `control` | `#454545` | Control borders |
-| `accent` | `#b79bff` | Main accent: hovers, labels, section numbers |
-| `build` | `#ff5f57` | Software engineering |
-| `break` | `#00e5ff` | Security |
-| `play` | `#ff9100` | Guitar |
+| Token | Dark | Light | Use |
+| --- | --- | --- | --- |
+| `page` | `#121212` | `#fafafa` | Background |
+| `surface` | `#1b1b1b` | `#f0f0f0` | Raised panels |
+| `fg` | `#ededed` | `#171717` | Headings and main text |
+| `soft` | `#d4d4d4` | `#404040` | Softer text |
+| `muted` | `#a1a1a1` | `#5c5c5c` | Secondary text |
+| `line` | `#2c2c2c` | `#dedede` | Borders and dividers |
+| `control` | `#454545` | `#a3a3a3` | Control borders |
+| `accent` | `#b79bff` | `#6d3fe0` | Main accent: hovers, labels, section numbers |
+| `build` | `#ff5f57` | `#c9281f` | Software engineering |
+| `break` | `#00e5ff` | `#00707d` | Security |
+| `play` | `#ff9100` | `#a85100` | Guitar |
+| `on-color` | `#17120a` | `#ffffff` | Text on top of `accent` and `play` |
 
 Use the three topic colors only for their own topic. Tailwind cannot find class names assembled at runtime, so take them from `topics.ts` or write them out in full.
 
@@ -125,7 +128,6 @@ Do not add these unless the owner asks:
 - 3D experiences or WebGL
 - Custom cursors
 - Complex scroll animations
-- Theme switching
 - Interactive project showcases
 - Loading screens
 

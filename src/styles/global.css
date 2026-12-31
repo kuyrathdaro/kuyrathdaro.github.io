@@ -2,6 +2,10 @@
 @import "@fontsource-variable/geist";
 @import "@fontsource-variable/geist-mono";
 
+/* Applies in the light theme only, such as light:hidden. Everything else is the dark theme. */
+@custom-variant light (&:where([data-theme="light"] *));
+
+/* The dark theme, and the default. */
 @theme {
 	--color-page: #121212;
 	--color-surface: #1b1b1b;
@@ -16,6 +20,8 @@
 	--color-build: #ff5f57;
 	--color-break: #00e5ff;
 	--color-play: #ff9100;
+	/* Text on top of accent and play. */
+	--color-on-color: #17120a;
 	--font-sans: "Geist Variable", Inter, ui-sans-serif, system-ui, sans-serif;
 	--font-mono: "Geist Mono Variable", ui-monospace, SFMono-Regular, Consolas, monospace;
 }
@@ -31,6 +37,23 @@
 	color: var(--color-fg);
 }
 
+/* The light theme. The script in Layout.astro sets data-theme. */
+:root[data-theme="light"] {
+	color-scheme: light;
+	--color-page: #fafafa;
+	--color-surface: #f0f0f0;
+	--color-fg: #171717;
+	--color-soft: #404040;
+	--color-muted: #5c5c5c;
+	--color-line: #dedede;
+	--color-control: #a3a3a3;
+	--color-accent: #6d3fe0;
+	--color-build: #c9281f;
+	--color-break: #00707d;
+	--color-play: #a85100;
+	--color-on-color: #ffffff;
+}
+
 html {
 	scroll-behavior: smooth;
 	scroll-padding-top: 5rem;
@@ -44,7 +67,7 @@ body {
 
 ::selection {
 	background: var(--color-accent);
-	color: #17120a;
+	color: var(--color-on-color);
 }
 
 a:focus-visible,
