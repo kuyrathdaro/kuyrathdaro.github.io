@@ -6,13 +6,27 @@ import { topics } from '../content/topics';
 ---
 
 <section id="projects" class="scroll-mt-24 border-b border-line py-16 sm:py-20" aria-labelledby="projects-title">
-	<SectionHeading number="04" title="Projects" id="projects-title" />
-	<ul class="-mx-1.5 mt-12.5 flex snap-x scroll-px-1.5 gap-5 overflow-x-auto px-1.5 pt-1.5 pb-5 [scrollbar-color:var(--color-control)_transparent] [scrollbar-width:thin]">
+	<div class="flex items-center justify-between gap-4">
+		<SectionHeading number="04" title="Projects" id="projects-title" />
+		<div class="-my-2 flex items-center gap-2" data-controls hidden>
+			<p class="mr-2 font-mono text-sm text-muted" aria-live="polite">
+				<span class="sr-only" data-status></span>
+				<span aria-hidden="true"><span data-current>1</span> / {profile.projects.length}</span>
+			</p>
+			{[{ step: -1, label: 'Previous project', arrow: '←' }, { step: 1, label: 'Next project', arrow: '→' }].map(({ step, label, arrow }) => (
+				<button class="grid size-11 cursor-pointer place-items-center rounded-full border border-control text-fg transition hover:text-accent aria-disabled:cursor-default aria-disabled:border-line aria-disabled:text-control" type="button" aria-label={label} data-step={step}>
+					<span aria-hidden="true">{arrow}</span>
+				</button>
+			))}
+		</div>
+	</div>
+	<!-- The scroll bar stays until the script shows the buttons that replace it. -->
+	<ul class="-mx-1.5 mt-12.5 flex snap-x snap-mandatory scroll-px-1.5 gap-5 overflow-x-auto overscroll-x-contain scroll-smooth px-1.5 py-1.5 data-ready:[scrollbar-width:none]" data-track>
 		{profile.projects.map(({ title, text, stack, url, image, imageAlt, video, topic }) => (
-			<li class="relative w-[85%] shrink-0 snap-start only:w-full sm:w-md sm:only:w-md" data-project>
+			<li class="relative w-full shrink-0 snap-start snap-always" data-project={title}>
 				<a class="group block rounded-lg" href={url}>
 					<div class="relative aspect-8/5 overflow-hidden rounded-lg border border-line transition group-hover:border-control">
-						<Image class="size-full object-cover" src={image} alt={imageAlt} width={896} widths={[448, 896, 1280]} sizes="(min-width: 640px) 448px, 100vw" />
+						<Image class="size-full object-cover" src={image} alt={imageAlt} width={896} widths={[448, 896, 1280]} sizes="(min-width: 672px) 624px, 100vw" />
 						{video && <video class="invisible absolute inset-0 size-full object-cover data-started:visible" src={video} muted loop playsinline preload="none" aria-hidden="true" />}
 					</div>
 					<h3 class:list={['mt-5 inline-flex min-h-11 items-center gap-2 text-xl font-medium tracking-[-0.02em] text-fg transition', topics[topic].groupHover]}>{title} <span class:list={['transition group-hover:translate-x-1', topics[topic].text]} aria-hidden="true">→</span></h3>
@@ -32,6 +46,49 @@ import { topics } from '../content/topics';
 </section>
 
 <script>
+	const track = document.querySelector<HTMLElement>('[data-track]')!;
+	const controls = document.querySelector<HTMLElement>('[data-controls]')!;
+	const slides = [...track.querySelectorAll<HTMLElement>('[data-project]')];
+
+	if (slides.length > 1) {
+		const buttons = [...controls.querySelectorAll<HTMLButtonElement>('button')];
+		let current = 0;
+		const show = (index: number) => {
+			current = index;
+			controls.querySelector('[data-current]')!.textContent = String(index + 1);
+			// Not the disabled attribute, which would drop keyboard focus at either end.
+			for (const button of buttons) button.setAttribute('aria-disabled', String(!slides[index + Number(button.dataset.step)]));
+		};
+		const announce = () => {
+			controls.querySelector('[data-status]')!.textContent = `Project ${current + 1} of ${slides.length}: ${slides[current].dataset.project}`;
+		};
+		for (const button of buttons) {
+			button.addEventListener('click', () => {
+				const next = current + Number(button.dataset.step);
+				if (!slides[next]) return;
+				show(next);
+				announce();
+				track.scrollTo({ left: slides[next].offsetLeft - slides[0].offsetLeft });
+			});
+		}
+
+		// Follow swipes and keyboard focus too, once the row has come to rest.
+		let settled = 0;
+		track.addEventListener('scroll', () => {
+			clearTimeout(settled);
+			settled = window.setTimeout(() => {
+				const index = Math.round(track.scrollLeft / (slides[1].offsetLeft - slides[0].offsetLeft));
+				if (index === current) return;
+				show(index);
+				announce();
+			}, 100);
+		});
+
+		show(0);
+		controls.hidden = false;
+		track.toggleAttribute('data-ready', true);
+	}
+
 	const icons = { play: 'M4 2.5v11l9-5.5z', pause: 'M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z' };
 
 	for (const project of document.querySelectorAll('[data-project]')) {
