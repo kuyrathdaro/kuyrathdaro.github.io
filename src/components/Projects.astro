@@ -9,10 +9,7 @@ import { topics } from '../content/topics';
 	<div class="flex items-center justify-between gap-4">
 		<SectionHeading number="04" title="Projects" id="projects-title" />
 		<div class="-my-2 flex items-center gap-2" data-controls hidden>
-			<p class="mr-2 font-mono text-sm text-muted" aria-live="polite">
-				<span class="sr-only" data-status></span>
-				<span aria-hidden="true"><span data-current>1</span> / {profile.projects.length}</span>
-			</p>
+			<p class="sr-only" aria-live="polite" data-status></p>
 			{[{ step: -1, label: 'Previous project', arrow: '←' }, { step: 1, label: 'Next project', arrow: '→' }].map(({ step, label, arrow }) => (
 				<button class="grid size-11 cursor-pointer place-items-center rounded-full border border-control text-fg transition hover:text-accent aria-disabled:cursor-default aria-disabled:border-line aria-disabled:text-control" type="button" aria-label={label} data-step={step}>
 					<span aria-hidden="true">{arrow}</span>
@@ -21,12 +18,12 @@ import { topics } from '../content/topics';
 		</div>
 	</div>
 	<!-- The scroll bar stays until the script shows the buttons that replace it. -->
-	<ul class="-mx-1.5 mt-12.5 flex snap-x snap-mandatory scroll-px-1.5 gap-5 overflow-x-auto overscroll-x-contain scroll-smooth px-1.5 py-1.5 data-ready:[scrollbar-width:none]" data-track>
+	<ul class="-mx-1.5 mt-12.5 flex snap-x snap-mandatory scroll-px-1.5 gap-4 overflow-x-auto overscroll-x-contain scroll-smooth px-1.5 py-1.5 data-dragging:cursor-grabbing data-dragging:snap-none data-dragging:scroll-auto data-dragging:select-none data-ready:[scrollbar-width:none] data-settling:snap-none" data-track>
 		{profile.projects.map(({ title, text, stack, url, image, imageAlt, video, topic }) => (
-			<li class="relative w-full shrink-0 snap-start snap-always" data-project={title}>
-				<a class="group block rounded-lg" href={url}>
+			<li class="relative w-[88%] shrink-0 snap-center snap-always transition-opacity duration-300 only:w-full in-data-ready:not-data-active:opacity-50" data-project={title}>
+				<a class="group block rounded-lg in-data-dragging:cursor-grabbing" href={url} draggable="false">
 					<div class="relative aspect-8/5 overflow-hidden rounded-lg border border-line transition group-hover:border-control">
-						<Image class="size-full object-cover" src={image} alt={imageAlt} width={896} widths={[448, 896, 1280]} sizes="(min-width: 672px) 624px, 100vw" />
+						<Image class="size-full object-cover" src={image} alt={imageAlt} width={896} widths={[448, 896, 1280]} sizes="(min-width: 672px) 536px, 88vw" draggable="false" />
 						{video && <video class="invisible absolute inset-0 size-full object-cover data-started:visible" src={video} muted loop playsinline preload="none" aria-hidden="true" />}
 					</div>
 					<h3 class:list={['mt-5 inline-flex min-h-11 items-center gap-2 text-xl font-medium tracking-[-0.02em] text-fg transition', topics[topic].groupHover]}>{title} <span class:list={['transition group-hover:translate-x-1', topics[topic].text]} aria-hidden="true">→</span></h3>
@@ -43,49 +40,116 @@ import { topics } from '../content/topics';
 			</li>
 		))}
 	</ul>
+	<div class="mt-4 flex justify-center" data-dots hidden>
+		{profile.projects.map(({ title }) => (
+			<button class="group grid h-11 min-w-8 cursor-pointer place-items-center px-1" type="button" aria-label={`Show ${title}`}>
+				<span class="h-2 w-2 rounded-full bg-control transition-all group-hover:bg-muted group-aria-[current]:w-6 group-aria-[current]:bg-accent"></span>
+			</button>
+		))}
+	</div>
 </section>
 
 <script>
 	const track = document.querySelector<HTMLElement>('[data-track]')!;
 	const controls = document.querySelector<HTMLElement>('[data-controls]')!;
+	const dotRow = document.querySelector<HTMLElement>('[data-dots]')!;
 	const slides = [...track.querySelectorAll<HTMLElement>('[data-project]')];
 
 	if (slides.length > 1) {
-		const buttons = [...controls.querySelectorAll<HTMLButtonElement>('button')];
+		const arrows = [...controls.querySelectorAll<HTMLButtonElement>('button')];
+		const dots = [...dotRow.querySelectorAll<HTMLButtonElement>('button')];
 		let current = 0;
 		const show = (index: number) => {
 			current = index;
-			controls.querySelector('[data-current]')!.textContent = String(index + 1);
+			slides.forEach((slide, i) => slide.toggleAttribute('data-active', i === index));
+			dots.forEach((dot, i) => (i === index ? dot.setAttribute('aria-current', 'true') : dot.removeAttribute('aria-current')));
 			// Not the disabled attribute, which would drop keyboard focus at either end.
-			for (const button of buttons) button.setAttribute('aria-disabled', String(!slides[index + Number(button.dataset.step)]));
+			for (const arrow of arrows) arrow.setAttribute('aria-disabled', String(!slides[index + Number(arrow.dataset.step)]));
 		};
-		const announce = () => {
-			controls.querySelector('[data-status]')!.textContent = `Project ${current + 1} of ${slides.length}: ${slides[current].dataset.project}`;
+		const select = (index: number) => {
+			if (index === current) return;
+			show(index);
+			controls.querySelector('[data-status]')!.textContent = `Project ${index + 1} of ${slides.length}: ${slides[index].dataset.project}`;
 		};
-		for (const button of buttons) {
-			button.addEventListener('click', () => {
-				const next = current + Number(button.dataset.step);
-				if (!slides[next]) return;
-				show(next);
-				announce();
-				track.scrollTo({ left: slides[next].offsetLeft - slides[0].offsetLeft });
-			});
-		}
+		// How far to scroll to center a slide, within the ends of the row.
+		const position = (slide: HTMLElement) => {
+			const centered = slide.offsetLeft - track.offsetLeft - (track.clientWidth - slide.offsetWidth) / 2;
+			return Math.max(0, Math.min(centered, track.scrollWidth - track.clientWidth));
+		};
+		const goTo = (index: number) => {
+			if (!slides[index]) return;
+			select(index);
+			track.scrollTo({ left: position(slides[index]) });
+		};
+		for (const arrow of arrows) arrow.addEventListener('click', () => goTo(current + Number(arrow.dataset.step)));
+		dots.forEach((dot, i) => dot.addEventListener('click', () => goTo(i)));
 
-		// Follow swipes and keyboard focus too, once the row has come to rest.
-		let settled = 0;
-		track.addEventListener('scroll', () => {
-			clearTimeout(settled);
-			settled = window.setTimeout(() => {
-				const index = Math.round(track.scrollLeft / (slides[1].offsetLeft - slides[0].offsetLeft));
-				if (index === current) return;
-				show(index);
-				announce();
+		// Follow swipes too, once the row has come to rest.
+		let resting = 0;
+		const waitForRest = () => {
+			clearTimeout(resting);
+			resting = window.setTimeout(() => {
+				if (track.hasAttribute('data-dragging')) return;
+				track.removeAttribute('data-settling');
+				const distances = slides.map((slide) => Math.abs(position(slide) - track.scrollLeft));
+				select(distances.indexOf(Math.min(...distances)));
 			}, 100);
+		};
+		track.addEventListener('scroll', waitForRest);
+
+		// The browser leaves a focused link where it is while part of it shows.
+		slides.forEach((slide, i) => slide.addEventListener('focusin', (event) => {
+			if ((event.target as Element).matches(':focus-visible')) goTo(i);
+		}));
+
+		// Touch and trackpads scroll the row already. A mouse can drag it by the picture or title, so the text stays selectable.
+		let start: { x: number; left: number } | undefined;
+		let dragged = false;
+		track.addEventListener('pointerdown', (event) => {
+			dragged = false;
+			if (event.pointerType !== 'mouse' || event.button !== 0 || !(event.target as Element).closest('a')) return;
+			start = { x: event.clientX, left: track.scrollLeft };
 		});
+		track.addEventListener('pointermove', (event) => {
+			if (!start) return;
+			// The button was released outside the row before the drag began.
+			if (!event.buttons) return void (start = undefined);
+			const moved = event.clientX - start.x;
+			if (!dragged && Math.abs(moved) < 6) return;
+			if (!dragged) {
+				dragged = true;
+				track.setPointerCapture(event.pointerId);
+				track.toggleAttribute('data-dragging', true);
+			}
+			track.scrollLeft = start.left - moved;
+		});
+		const release = (event: PointerEvent) => {
+			if (start && dragged) {
+				const moved = event.clientX - start.x;
+				// Snapping stays off until the row rests, or it would jump instead of glide.
+				track.toggleAttribute('data-settling', true);
+				track.removeAttribute('data-dragging');
+				const next = Math.abs(moved) > 40 ? current - Math.sign(moved) : current;
+				goTo(slides[next] ? next : current);
+				waitForRest();
+			}
+			start = undefined;
+		};
+		track.addEventListener('pointerup', release);
+		track.addEventListener('pointercancel', release);
+		track.addEventListener('click', (event) => {
+			// Keyboard clicks have no detail, and always follow the link.
+			if (!event.detail) return;
+			const index = slides.findIndex((slide) => slide.contains(event.target as Node));
+			const beside = index !== -1 && index !== current;
+			if (!dragged && !beside) return;
+			event.preventDefault();
+			event.stopPropagation();
+			if (!dragged) goTo(index);
+		}, { capture: true });
 
 		show(0);
-		controls.hidden = false;
+		controls.hidden = dotRow.hidden = false;
 		track.toggleAttribute('data-ready', true);
 	}
 
