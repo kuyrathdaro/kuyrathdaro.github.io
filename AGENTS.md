@@ -25,6 +25,13 @@ There is no test suite or linter. Run `npm run build` after every change; it als
 
 Docker (`docker compose up --build`) is an alternative for local development only. It is not used for deployment.
 
+## Working rules
+
+- Changes reach `main` only through a pull request. Never push to `main` directly.
+- Merge a pull request only when the owner has typed that it should be merged. Do not turn on auto-merge.
+- Never put tokens, passwords, keys, or other secrets in the repository. It is public, and so is its history.
+- Never delete files, branches, or data automatically. Ask the owner first.
+
 ## Technology
 
 - Astro with static output, and strict TypeScript
@@ -71,6 +78,8 @@ The home page shows these sections in order: Hero, About (01), Skills (02), Expe
 - Never invent projects, achievements, skills, employers, or experience. Only publish what the owner has confirmed.
 - Never expose confidential company projects, source code, internal systems, or proprietary information.
 - Name a company only with the owner's approval. Those already in `profile.ts` are published.
+- Keep the project cards hardcoded in `profile.ts`. Do not fetch card data from other repositories, at build time or in the browser.
+- Keep `README.md` in its current form, and do not write company names in it.
 - Keep personal information in `src/content/profile.ts`, not hardcoded in components.
 - Write in a plain, concise, first-person voice.
 
