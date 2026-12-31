@@ -21,7 +21,6 @@ const {
 		<meta name="generator" content={Astro.generator} />
 		<meta name="description" content={description} />
 		<meta name="theme-color" content="#121212" />
-		<meta name="color-scheme" content="dark" />
 		<meta property="og:type" content="website" />
 		<meta property="og:title" content={title} />
 		<meta property="og:description" content={description} />
@@ -29,6 +28,27 @@ const {
 		<link rel="icon" href="/favicon.ico" sizes="32x32" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<title>{title}</title>
+		<script is:inline>
+			// Runs before the page is drawn, so the wrong theme never flashes. Follows the device until the visitor picks a theme.
+			(() => {
+				const deviceLight = matchMedia('(prefers-color-scheme: light)');
+				let picked;
+				try { picked = localStorage.getItem('theme'); } catch {}
+				const apply = () => {
+					const theme = picked === 'light' || picked === 'dark' ? picked : deviceLight.matches ? 'light' : 'dark';
+					document.documentElement.dataset.theme = theme;
+					document.querySelector('meta[name="theme-color"]').content = theme === 'light' ? '#fafafa' : '#121212';
+				};
+				apply();
+				deviceLight.addEventListener('change', apply);
+				document.addEventListener('click', (event) => {
+					if (!event.target.closest('[data-theme-toggle]')) return;
+					picked = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+					try { localStorage.setItem('theme', picked); } catch {}
+					apply();
+				});
+			})();
+		</script>
 	</head>
 	<body>
 		<slot />
