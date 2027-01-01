@@ -1,4 +1,6 @@
 import type { ImageMetadata } from 'astro';
+import khEnWishModerator from '../assets/projects/kh-en-wish-moderator.jpg';
+import khEnWishModeratorDemo from '../assets/projects/kh-en-wish-moderator.mp4';
 import diabetesPrediction from '../assets/projects/diabetes-prediction.jpg';
 import diabetesPredictionDemo from '../assets/projects/diabetes-prediction.mp4';
 import rockVsMine from '../assets/projects/rock-vs-mine.jpg';
@@ -17,6 +19,16 @@ interface Project {
 }
 
 const projects: Project[] = [
+	{
+		title: 'Khmer/English Wish Moderator',
+		text: 'A web app and HTTP API that checks wishes in Khmer, Khmer Latin, or English and flags rude ones. It combines an admin word list with a fine-tuned XLM-RoBERTa model and batch checks.',
+		stack: ['React', 'FastAPI', 'Python', 'PyTorch', 'Transformers', 'Docker'],
+		url: 'https://github.com/kuyrathdaro/kh-en-wish-moderator',
+		image: khEnWishModerator,
+		imageAlt: 'Screenshot of the Khmer/English Wish Moderator app: a polite Khmer wedding wish in the checker form, and the moderation result showing Safe with a 0% rudeness score',
+		video: khEnWishModeratorDemo,
+		topic: 'build',
+	},
 	{
 		title: 'Diabetes Prediction',
 		text: 'A full-stack web app that estimates diabetes risk from lab results, from ten questions with no blood test, or for the next 10 years. It shows what\'s behind each estimate.',
