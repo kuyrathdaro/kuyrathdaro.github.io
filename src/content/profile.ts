@@ -21,7 +21,7 @@ interface Project {
 const projects: Project[] = [
 	{
 		title: 'Khmer/English Wish Moderator',
-		text: 'A web app and HTTP API that checks wishes in Khmer, Khmer Latin, or English and flags rude ones. It combines an admin word list with a fine-tuned XLM-RoBERTa model and batch checks.',
+		text: 'A web app and HTTP API that checks wishes in Khmer, Romanized Khmer, or English and flags rude ones using a fine-tuned XLM-RoBERTa model. Includes batch checks, API keys, and an admin workspace.',
 		stack: ['React', 'FastAPI', 'Python', 'PyTorch', 'Transformers', 'Docker'],
 		url: 'https://github.com/kuyrathdaro/kh-en-wish-moderator',
 		image: khEnWishModerator,
